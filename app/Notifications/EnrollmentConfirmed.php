@@ -37,6 +37,8 @@ class EnrollmentConfirmed extends Notification implements ShouldQueue
             ->subject("You're enrolled in {$this->course->name}")
             ->greeting("Hi {$notifiable->first_name},")
             ->line("You're now enrolled in {$this->course->name}.")
+            ->line("It's great to see you take the next step. Every lesson you finish is progress, so keep going.")
+            ->line("Our instructors know their craft and love sharing it, and you're in good hands with {$this->course->owner->first_name}.")
             ->action('Start learning', route('courses.learn', $this->course->slug))
             ->markdown('notifications::email', [
                 'eyebrow' => 'Enrollment',

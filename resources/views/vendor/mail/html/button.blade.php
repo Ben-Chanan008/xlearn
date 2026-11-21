@@ -3,7 +3,8 @@
     'color' => 'primary',
     'align' => 'left',
 ])
-<table class="action" align="{{ $align }}" width="100%" cellpadding="0" cellspacing="0" role="presentation">
+{{-- No align on the table itself: align="left" floats it, and the next paragraph then covers the button --}}
+<table class="action" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
 <td align="{{ $align }}">
 <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">

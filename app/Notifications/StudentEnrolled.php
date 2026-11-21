@@ -37,6 +37,8 @@ class StudentEnrolled extends Notification implements ShouldQueue
             ->subject("New student in {$this->course->name}")
             ->greeting("Hi {$notifiable->first_name},")
             ->line("{$this->student->fullName()} enrolled in {$this->course->name}.")
+            ->line("It is your effort that brings students to Xlearn. Keep up the good work!")
+            ->line("Make sure to keep up with your new student")
             ->action('View students', route('instructor.courses.students', [$this->course, 'student' => $this->student->id]))
             ->markdown('notifications::email', ['eyebrow' => 'Your students']);
     }
