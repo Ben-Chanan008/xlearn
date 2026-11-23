@@ -9,6 +9,7 @@ use App\Jobs\VerifyCourseCanBePublished;
 use App\Models\Course;
 use App\Models\CourseSection;
 use App\Notifications\NewCourseContent;
+use App\Services\CourseProgress;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -45,6 +46,9 @@ class CourseSectionController extends Controller
 
                 return $section;
             });
+
+            // More items in the course lowers everyone's percentage
+            CourseProgress::recalculateAll($course);
 
             // Only students of a live course; drafts aren't visible to them (question 6)
             if (! $course->isDraft())
@@ -123,6 +127,9 @@ class CourseSectionController extends Controller
 
             Storage::disk('public')->delete($removedPaths);
 
+            // Items may have been added or removed
+            CourseProgress::recalculateAll($course);
+
             session()->flash('success', 'Section updated successfully');
 
             return response()->json([
@@ -169,6 +176,8 @@ class CourseSectionController extends Controller
 
             VerifyCourseCanBePublished::dispatch($course);
 
+            // Its items no longer count
+            CourseProgress::recalculateAll($course);
 
             return response()->json(['message' => 'Section deleted successfully']);
         } catch (\Exception $e) {

@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CompleteSectionRequest;
 use App\Http\Requests\CourseRequest;
+use App\Http\Requests\ToggleContentCompletionRequest;
 use App\Models\CardDetail;
 use App\Models\Course;
+use App\Models\CourseSection;
 use App\Models\CourseSectionsContent;
 use App\Notifications\AssignmentSubmitted;
 use App\Notifications\EnrollmentConfirmed;
 use App\Notifications\StudentEnrolled;
+use App\Services\CourseProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CourseController extends Controller
@@ -154,8 +159,11 @@ class CourseController extends Controller
         $request->validate([
             'assignment' => ['required', 'array'],
             'assignment.*' => 'file|mimes:pdf,doc,docx|max:4096', // Max size 4MB
+        ], attributes: [
+            // "The 2nd file must be..." instead of "The assignment.1 field must be..."
+            'assignment.*' => ':ordinal-position file',
         ]);
-        
+
         if (Gate::denies('enrolled', $course))
             return redirect()->back()->with('error', 'You are not enrolled in this course.');
 
@@ -174,11 +182,35 @@ class CourseController extends Controller
             // Once per submission, not once per file
             $course->owner->notify(new AssignmentSubmitted($courseSectionContent, $request->user()));
 
+            // Submitting is what marks an assignment done
+            CourseProgress::complete($courseSectionContent, $request->user());
+
             return back()->with('success', 'Assignment submitted successfully.');
         } catch (\Exception $e) {
-            dd($e->getMessage());
+            Log::error("Assignment submission error {$e->getMessage()}");
+            return back()->with('error', 'An error occurred.');
         }
     } 
+
+    public function completeContent(ToggleContentCompletionRequest $request, CourseSectionsContent $courseSectionsContent)
+    {
+        return response()->json(['progress' => CourseProgress::complete($courseSectionsContent, $request->user())]);
+    }
+
+    public function completeSection(CompleteSectionRequest $request, CourseSection $courseSection)
+    {
+        return response()->json(['progress' => CourseProgress::completeSection($courseSection, $request->user())]);
+    }
+
+    public function uncompleteSection(CompleteSectionRequest $request, CourseSection $courseSection)
+    {
+        return response()->json(['progress' => CourseProgress::uncompleteSection($courseSection, $request->user())]);
+    }
+
+    public function uncompleteContent(ToggleContentCompletionRequest $request, CourseSectionsContent $courseSectionsContent)
+    {
+        return response()->json(['progress' => CourseProgress::uncomplete($courseSectionsContent, $request->user())]);
+    }
 
     public function showGrades(Request $request, Course $course)
     {

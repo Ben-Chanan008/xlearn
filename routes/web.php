@@ -47,6 +47,10 @@ Route::prefix('student')->middleware(['auth'])->group(function (){
     Route::get('courses/{course}/messages', [MessageController::class, 'showMessages'])->name('course.messages')->can('enrolled', 'course');
     Route::post('courses/{course}/review', [InstructorReviewController::class, 'store'])->name('course.review')->can('enrolled', 'course');
     Route::post('submit-assignment/{courseSectionContent}', [CourseController::class, 'submitAssignment'])->name('courses.submit-assignment');
+    Route::post('contents/{courseSectionsContent}/complete', [CourseController::class, 'completeContent'])->name('contents.complete');
+    Route::delete('contents/{courseSectionsContent}/complete', [CourseController::class, 'uncompleteContent'])->name('contents.uncomplete');
+    Route::post('sections/{courseSection}/complete', [CourseController::class, 'completeSection'])->name('sections.complete');
+    Route::delete('sections/{courseSection}/complete', [CourseController::class, 'uncompleteSection'])->name('sections.uncomplete');
 });
 
 Route::prefix('admin')->middleware(['auth'])->group(function (){

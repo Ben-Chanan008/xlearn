@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
 use App\Notifications\CourseRemoved;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Notification;
 
 class Course extends Model
@@ -42,6 +43,7 @@ class Course extends Model
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'student_course', 'course_id', 'student_id')
+            ->using(StudentCourse::class)
             ->withPivot('course_progress', 'completed_at', 'accessed_at')
             ->withTimestamps();
     }
@@ -83,4 +85,8 @@ class Course extends Model
         return $this->hasMany(CourseSection::class)->orderBy('position');
     }
 
+    public function contents(): HasManyThrough
+    {
+        return $this->hasManyThrough(CourseSectionsContent::class, CourseSection::class);
+    }
 }

@@ -132,7 +132,17 @@ class User extends Authenticatable
     public function studentCourses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'student_course', 'student_id', 'course_id')
+            ->using(StudentCourse::class)
             ->withPivot('course_progress', 'completed_at', 'accessed_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Content items this student has marked done or submitted
+     */
+    public function completedContents(): BelongsToMany
+    {
+        return $this->belongsToMany(CourseSectionsContent::class, 'content_completions', 'student_id', 'course_sections_content_id')
             ->withTimestamps();
     }
 

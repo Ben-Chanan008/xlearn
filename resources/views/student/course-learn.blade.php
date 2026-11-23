@@ -53,6 +53,102 @@
             }));
 
 
+            const msg = new Msg('.msg-alert');
+            const progressText = document.querySelector('[data-progress-text]');
+            const progressBar = document.querySelector('[data-progress-bar]');
+
+            const isDone = (item) => item.dataset.done === 'true';
+            // Only items with a Mark As Done button; assignments are left out
+            const allMarked = (detail) => [...detail.querySelectorAll('[data-complete-url]')].every(button => isDone(button.closest('[data-item]')));
+
+            // Sidebar dot becomes a check when every item is done; Mark All becomes Unmark All when every markable item is
+            const updateSection = (detail) => {
+                const items = [...detail.querySelectorAll('[data-item]')];
+                const done = items.length > 0 && items.every(isDone);
+                const toggle = document.querySelector(`.js-section-toggle[data-section="${detail.dataset.section}"]`);
+
+                toggle.querySelector('[data-section-dot]').classList.toggle('hidden', done);
+                toggle.querySelector('[data-section-check]').classList.toggle('hidden', !done);
+
+                const markAll = detail.querySelector('[data-complete-section-url] [data-label]');
+                if (markAll)
+                    markAll.textContent = allMarked(detail) ? 'Unmark All' : 'Mark All As Done';
+            };
+
+            document.querySelectorAll('.js-section-detail').forEach(updateSection);
+
+            const setDone = (button, done) => {
+                button.closest('[data-item]').dataset.done = done;
+                button.querySelector('[data-label]').textContent = done ? 'Done' : 'Mark As Done';
+                button.classList.toggle('bg-primary', done);
+                button.classList.toggle('text-white', done);
+                button.classList.toggle('bg-gray-500', !done);
+                button.classList.toggle('text-gray-300', !done);
+            };
+
+            // Marks the item done, or undoes it if it already is, then updates the progress bar
+            document.querySelectorAll('[data-complete-url]').forEach(button => button.addEventListener('click', async () => {
+                const done = button.closest('[data-item]').dataset.done === 'true';
+                if (!confirm(done ? 'Mark as not done?' : 'Mark this item as done?'))
+                    return;
+
+                button.disabled = true;
+                try {
+                    const res = await fetch(button.dataset.completeUrl, {
+                        method: done ? 'DELETE' : 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                    });
+                    const response = await res.json();
+
+                    if (!res.ok)
+                        return msg.popup({ type: 'error', msg: response.message || 'An error occurred', duration: 3000 });
+
+                    setDone(button, !done);
+                    updateSection(button.closest('.js-section-detail'));
+                    progressText.textContent = response.progress;
+                    progressBar.style.width = `${response.progress}%`;
+                } catch {
+                    msg.popup({ type: 'error', msg: 'Something went wrong. Please try again.', duration: 3000 });
+                } finally {
+                    button.disabled = false;
+                }
+            }));
+
+            // Marks every item in the section done in one request, or undoes them all; assignments are skipped on the server
+            document.querySelectorAll('[data-complete-section-url]').forEach(button => button.addEventListener('click', async () => {
+                const detail = button.closest('.js-section-detail');
+                const done = allMarked(detail);
+                if (!confirm(done ? 'Mark every item in this section as not done?' : 'Mark every item in this section as done?'))
+                    return;
+
+                button.disabled = true;
+                try {
+                    const res = await fetch(button.dataset.completeSectionUrl, {
+                        method: done ? 'DELETE' : 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                    });
+                    const response = await res.json();
+
+                    if (!res.ok)
+                        return msg.popup({ type: 'error', msg: response.message || 'An error occurred', duration: 3000 });
+
+                    detail.querySelectorAll('[data-complete-url]').forEach(itemButton => setDone(itemButton, !done));
+                    updateSection(detail);
+                    progressText.textContent = response.progress;
+                    progressBar.style.width = `${response.progress}%`;
+                } catch {
+                    msg.popup({ type: 'error', msg: 'Something went wrong. Please try again.', duration: 3000 });
+                } finally {
+                    button.disabled = false;
+                }
+            }));
+
             const sectionButtons = document.querySelectorAll('.js-section-toggle');
             const sectionDetails = document.querySelectorAll('.js-section-detail');
 
@@ -105,7 +201,8 @@
                             class="js-section-toggle w-full text-left rounded-xl p-3 px-4 bg-primary text-white hover:cursor-pointer hover:scale-[.985] hover:transition-transform">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex gap-x-2 items-center">
-                                <span class="block h-2 w-2 rounded-full bg-white"></span>
+                                <span data-section-dot class="block h-2 w-2 rounded-full bg-white"></span>
+                                <span data-section-check class="hidden"><i class="fas fa-check text-xs text-tea-green"></i></span>
                                 <p class="font-semibold">{{ $section->section_name }}</p>
                             </div>
                         </div>
@@ -127,12 +224,12 @@
                         <h2 class="mt-3 text-3xl font-extrabold text-gray-900" id="section-header"></h2>
                     </div>
                     <div class="rounded-3xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary">
-                        {{ $progress }}% completed
+                        <span data-progress-text>{{ $progress }}</span>% completed
                     </div>
                 </div>
 
                 <div class="mt-6 rounded-3xl bg-gray-100 overflow-hidden h-4">
-                    <div class="h-full bg-primary transition-all duration-500" style="width: {{ $progress }}%"></div>
+                    <div data-progress-bar class="h-full bg-primary transition-all duration-500" style="width: {{ $progress }}%"></div>
                 </div>
 
                 <div class="mt-4 flex gap-4 text-sm text-gray-600">
@@ -161,6 +258,17 @@
                 @foreach($course->courseSections as $section)
                     <div data-section="{{ $section->id }}" class="js-section-detail {{ $loop->first ? '' : 'hidden' }} space-y-6">
 
+                        {{-- Only when the section has items the student can mark by hand --}}
+                        @if($section->sectionContents->where('content_type', '!=', 'assignment')->isNotEmpty())
+                            <div class="flex justify-end">
+                                <button type="button"
+                                        data-complete-section-url="{{ route('sections.complete', $section) }}"
+                                        class="rounded-2xl bg-primary py-2 px-4 text-sm font-semibold text-white shadow-lg hover:opacity-90 hover:cursor-pointer disabled:opacity-50">
+                                    <i class="fas fa-check-double text-tea-green"></i> <span data-label>Mark All As Done</span>
+                                </button>
+                            </div>
+                        @endif
+
                         @if($section->sectionContents->isEmpty())
                             <div class="rounded-3xl border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-gray-500">
                                 No content blocks have been added to this section yet.
@@ -169,16 +277,26 @@
 
                         <div class="space-y-3">
                             @foreach($section->sectionContents as $content)
-                                <article class="p-6">
+                                @php $done = $completedIds->contains($content->id); @endphp
+                                <article class="p-6" data-item data-done="{{ $done ? 'true' : 'false' }}">
                                     <div class="">
                                         <div class="flex justify-between items-center">
                                             <h4 class="text-lg font-bold text-gray-900">{{ $content->content_name }}</h4>
                                             <div class="inline-flex gap-3">
                                                 @if($content->content_type === 'assignment')
                                                 <p class="mt-1 bg-gray-50 rounded-2xl py-2 px-4 text-sm font-semibold text-gray-700"><i class="fas fa-check text-tea-green"></i> Has Assignment</p>
+                                                    @if($done)
+                                                        <p class="mt-1 bg-primary rounded-2xl py-2 px-4 text-sm font-semibold text-white"><i class="fas fa-check text-tea-green"></i> Submitted</p>
+                                                    @endif
                                                 @endif
-                                                <button class="mt-1 mark-as-done bg-gray-500 rounded-2xl py-2 px-4 text-sm font-semibold hover:bg-primary hover:cursor-pointer hover:text-white shadow-lg
-                                                text-gray-300"><i class="fas fa-check text-tea-green"></i> Mark As Done</button>
+                                                {{-- Assignments are marked done by submitting them --}}
+                                                @if($content->content_type !== 'assignment')
+                                                    <button type="button"
+                                                            data-complete-url="{{ route('contents.complete', $content) }}"
+                                                            class="mt-1 rounded-2xl py-2 px-4 text-sm font-semibold hover:bg-primary hover:cursor-pointer hover:text-white shadow-lg disabled:opacity-50 {{ $done ? 'bg-primary text-white' : 'bg-gray-500 text-gray-300' }}">
+                                                        <i class="fas fa-check text-tea-green"></i> <span data-label>{{ $done ? 'Done' : 'Mark As Done' }}</span>
+                                                    </button>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
@@ -257,6 +375,10 @@
                                                 @error('assignment')
                                                     <p class="text-red-500 my-2 text-sm">{{ $message }}</p>
                                                 @enderror
+                                                {{-- Per-file errors (type, size) come back as assignment.0, assignment.1... --}}
+                                                @error('assignment.*')
+                                                    <p class="text-red-500 my-2 text-sm">{{ $message }}</p>
+                                                @enderror
                                             </form>
                                             <span class="inline-block mt-3 text-xs font-semibold text-slate-600">
                                                 @if($content->due_at)
@@ -279,4 +401,6 @@
             </div>
         </div>
     </div>
+
+    <div class="msg-alert"></div>
 </x-layout>

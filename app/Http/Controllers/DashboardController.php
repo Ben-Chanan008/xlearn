@@ -50,14 +50,18 @@ class DashboardController extends Controller
             return redirect()->route('courses.show', $course->slug)->with('error', 'You are not enrolled in this course.');
         }
 
-        $pivot = $course->students->where('id', Auth::user()->id)->first()->pivot;
+        $pivot = $course->students->where('id', Auth::id())->first()->pivot;
         $progress = $pivot->course_progress;
         $studentCount = $course->students->count();
+        // So items already finished show as Done when the page loads
+        $completedIds = Auth::user()->completedContents()
+                            ->whereRelation('courseSection', 'course_id', $course->id)
+                            ->pluck('course_sections_content_id');
 
         // Mocking instructor online status for now
         $instructorOnline = true; // In a real app, you'd check this via a session or similar
 
-        return view('student.course-learn', compact('course', 'progress', 'studentCount', 'instructorOnline'));
+        return view('student.course-learn', compact('course', 'progress', 'studentCount', 'instructorOnline', 'completedIds'));
     }
 
     public function myCourses(Request $request)

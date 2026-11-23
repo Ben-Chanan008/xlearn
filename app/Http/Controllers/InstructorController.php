@@ -14,9 +14,17 @@ class InstructorController extends Controller
     public function showCourseManagementPage(Request $request, Course $course)
     {
         $students = $course->students()->withPivot(['course_progress', 'completed_at', 'accessed_at'])->get();
+
+        // The table's page of students; searched in the query so it covers every page
+        $studentList = $course->students()
+            ->when($request->query('search'), fn ($query, $search) => $query->whereAny(['first_name', 'last_name', 'email'], 'like', "%{$search}%"))
+            ->orderBy('first_name')
+            ->paginate(10)
+            ->withQueryString();
+
         // The count goes in the delete confirmation
         $course->load(['courseSections' => fn ($query) => $query->withCount('sectionContents')]);
-        return view('instructor.course-management', compact('course', 'students'));
+        return view('instructor.course-management', compact('course', 'students', 'studentList'));
     }
 
     public function manageStudents(Request $request, Course $course)

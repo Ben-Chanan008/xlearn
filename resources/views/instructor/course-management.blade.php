@@ -280,10 +280,10 @@
         </div>
 
         {{-- Students Table --}}
-        <div x-data="{ query: '' }">
         <div class="border-t border-gray-100 px-8 pt-6 pb-4">
-            <x-search-bar x-model="query" placeholder="Search students by name or email..." />
+            <x-live-search placeholder="Search students by name or email..." class="mb-0" />
         </div>
+        <div data-search-results>
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -296,11 +296,8 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
-                    @forelse($course->students as $student)
-                        <tr
-                            x-show="@js(Str::lower($student->fullName() . ' ' . $student->email)).includes(query.toLowerCase())"
-                            class="hover:bg-gray-50/50 transition duration-200"
-                        >
+                    @forelse($studentList as $student)
+                        <tr class="hover:bg-gray-50/50 transition duration-200">
                             {{-- Name & Email --}}
                             <td class="px-8 py-6">
                                 <div class="flex items-center space-x-4">
@@ -370,13 +367,16 @@
                             <td colspan="4" class="px-8 py-20 text-center">
                                 <div class="flex flex-col items-center">
                                     <i class="fas fa-user-slash text-4xl text-gray-200 mb-4"></i>
-                                    <p class="text-gray-500 font-semibold">No students enrolled in this course yet.</p>
+                                    <p class="text-gray-500 font-semibold">{{ request('search') ? 'No students match your search.' : 'No students enrolled in this course yet.' }}</p>
                                 </div>
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+        <div class="px-8 py-6">
+            {{ $studentList->links() }}
         </div>
         </div>
     </div>
