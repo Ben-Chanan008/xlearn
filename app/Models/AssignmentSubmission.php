@@ -8,8 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AssignmentSubmission extends Model
 {
     //
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
     public function courseSectionContent(): BelongsTo
     {
-        return $this->belongsTo(CourseSectionsContent::class);
+        return $this->belongsTo(CourseSectionsContent::class, 'course_sections_content_id');
     }
 }

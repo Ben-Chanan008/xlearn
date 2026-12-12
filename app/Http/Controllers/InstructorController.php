@@ -2,16 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AssignmentSubmission;
 use App\Models\Course;
+use App\Models\CourseSectionsContent;
 use App\Models\Message;
-use App\Models\User;
 use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class InstructorController extends Controller
 {
     //
-    public function showCourseManagementPage(Request $request, Course $course)
+    public function showCourseManagementPage(Request $request, Course $course): View
     {
         $students = $course->students()->withPivot(['course_progress', 'completed_at', 'accessed_at'])->get();
 
@@ -24,13 +27,23 @@ class InstructorController extends Controller
 
         // The count goes in the delete confirmation
         $course->load(['courseSections' => fn ($query) => $query->withCount('sectionContents')]);
+
         return view('instructor.course-management', compact('course', 'students', 'studentList'));
     }
 
-    public function manageStudents(Request $request, Course $course)
+    public function manageStudents(Request $request, Course $course): View
     {
         // dd($request->all());
-        $students = $course->students()->withPivot(['course_progress', 'completed_at', 'accessed_at'])->get();
+        $students = $course->students()
+            ->withPivot(['course_progress', 'completed_at', 'accessed_at'])
+            ->withCount(['assignmentSubmissions as submissions_count' => function ($query) use ($course) {
+                $query->whereHas('courseSectionContent', function ($query) use ($course) {
+                    $query->whereHas('courseSection', function ($query) use ($course) {
+                        $query->where('course_id', $course->id);
+                    });
+                });
+            }])
+            ->get();
 
         // Unread replies to the instructor in this course, keyed by student id: [41 => 2, ...]
         $unreadCounts = Message::where('course_id', $course->id)
@@ -48,6 +61,51 @@ class InstructorController extends Controller
             ->pluck('sender_id')
             ->unique();
 
-        return view('instructor.manage-students', compact('course', 'students', 'unreadCounts', 'overdueStudentIds'));
+        $submissions = AssignmentSubmission::whereHas('courseSectionContent', function ($query) use ($course) {
+            $query->whereHas('courseSection', function ($query) use ($course) {
+                $query->where('course_id', $course->id);
+            });
+        })
+            ->with(['student', 'courseSectionContent'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('instructor.manage-students', compact('course', 'students', 'unreadCounts', 'overdueStudentIds', 'submissions'));
+    }
+
+    public function assignments(Request $request, Course $course): View
+    {
+        Gate::authorize('manage', $course);
+
+        $assignments = CourseSectionsContent::where('content_type', 'assignment')
+            ->whereHas('courseSection', function ($query) use ($course) {
+                $query->where('course_id', $course->id);
+            })
+            ->withCount('assignments')
+            ->latest()
+            ->paginate(15);
+
+        $totalSubmitted = AssignmentSubmission::whereHas('courseSectionContent', function ($query) use ($course) {
+            $query->whereHas('courseSection', function ($query) use ($course) {
+                $query->where('course_id', $course->id);
+            });
+        })->count();
+
+        return view('instructor.manage-assignments', compact('course', 'assignments', 'totalSubmitted'));
+    }
+
+    public function assignmentStudents(Request $request, Course $course, CourseSectionsContent $assignment): View
+    {
+        Gate::authorize('manage', $course);
+
+        $students = $course->students()
+            ->with(['assignmentSubmissions' => function ($query) use ($assignment) {
+                $query->where('course_sections_content_id', $assignment->id);
+            }])
+            ->orderBy('first_name')
+            ->paginate(20);
+
+        return view('instructor.assignment-students', compact('course', 'assignment', 'students'));
     }
 }

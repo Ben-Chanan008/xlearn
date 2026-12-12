@@ -14,16 +14,16 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
         $remember = $request->remember === 'on';
 
-        if(Auth::attempt($credentials, $remember)) {
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
-        };
+            return redirect()->intended('dashboard');
+        }
 
         return back()->withErrors(['email' => 'Credentials do not match our records!']);
     }
@@ -50,7 +50,7 @@ class AuthController extends Controller
             'address' => 'required',
             'province' => 'required',
             'phone' => 'required',
-            'role' => 'required'
+            'role' => 'required',
         ]);
 
         $user = User::create($information);

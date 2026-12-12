@@ -67,12 +67,12 @@ class User extends Authenticatable
 
     public function fullName(): string
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->first_name.' '.$this->last_name;
     }
 
     public function initials(): string
     {
-        return strtoupper($this->first_name[0] . $this->last_name[0]);
+        return strtoupper($this->first_name[0].$this->last_name[0]);
     }
 
     /**
@@ -80,7 +80,7 @@ class User extends Authenticatable
      */
     public function avatarUrl(): ?string
     {
-        return $this->avatar ? asset('storage/' . $this->avatar) : null;
+        return $this->avatar ? asset('storage/'.$this->avatar) : null;
     }
 
     /**
@@ -88,7 +88,7 @@ class User extends Authenticatable
      */
     public function shortName(): string
     {
-        return $this->first_name . ' ' . strtoupper($this->last_name[0]) . '.';
+        return $this->first_name.' '.strtoupper($this->last_name[0]).'.';
     }
 
     // Soft-deleting a user soft-deletes their profile and courses too
@@ -165,6 +165,11 @@ class User extends Authenticatable
             $this->response_score >= 3 => 'Usually replies within a day',
             default => 'Replies can be slow',
         };
+    }
+
+    public function assignmentSubmissions(): HasMany
+    {
+        return $this->hasMany(AssignmentSubmission::class, 'student_id');
     }
 
     public function isInstructor(): bool

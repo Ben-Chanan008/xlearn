@@ -157,7 +157,7 @@
 
 <x-layout :footer="false">
     <div class="msg-alert"></div>
-    <x-back-link :href="route('courses.show', $course->slug)" />
+    <x-back-link :href="route('instructor.dashboard', $course->slug)" />
     <x-header><i class="fas mr-1 fa-hotel"></i>Student Hub</x-header>
 
     @if($course->isDraft())

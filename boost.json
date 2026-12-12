@@ -1,6 +1,8 @@
 {
     "agents": [
-        "phpstorm"
+        "phpstorm",
+        "icon-finder",
+        "laravel-senior-dev"
     ],
     "editors": [
         "phpstorm"

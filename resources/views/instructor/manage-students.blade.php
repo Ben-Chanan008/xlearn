@@ -252,17 +252,17 @@
             });
 
             // console.log(messageForm);
-            
+
             formSelect.addEventListener('change', (e) => {
                 activeStudentId = e.target.value;
 
                 let oldStudentId = url.searchParams.get('student')
                 url.searchParams.set('student', activeStudentId)
                 history.replaceState(null, '', url);
-            
+
                 // leave the listener
                 Echo.leave('message.{{ $course->id }}.' + oldStudentId + '.{{ auth()->id() }}')
-                
+
                 /* Listen to the active student's channel */
                 listen(activeStudentId);
 
@@ -279,11 +279,11 @@
                     else
                         card.classList.add('hidden');
                 });
-                
+
                 messageStudentInput.value = activeStudentId ? document.querySelector(`#student-${activeStudentId} h3`).textContent : '';
-                
+
             }
-           
+
             toggleCardVisibility(activeStudentId);
 
             // Message notifications link here with ?conversation=, so open that student's conversation straight away
@@ -371,7 +371,7 @@
                                     ->count();
                             @endphp
                             {{-- Student Card --}}
-                            <div 
+                            <div
                                 class="rounded-2xl border border-gray-100 bg-gray-50/70 p-5 hidden"
                                 id="student-{{ $student->id }}"
                                 data-student-card
@@ -381,7 +381,7 @@
                                         <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-white">
                                             {{ $student->initials() }}
                                         </div>
-                                        <div>   
+                                        <div>
                                             <h3 class="text-lg font-extrabold text-gray-900">{{ $student->fullName() }}</h3>
                                             <p class="text-sm text-gray-500">{{ $student->email }}</p>
                                             <div class="mt-2 flex flex-wrap gap-2">
@@ -391,6 +391,12 @@
                                                 <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                                                     {{ $completedCourses }} completed course{{ $completedCourses == 1 ? '' : 's' }}
                                                 </span>
+                                                @if($student->submissions_count > 0)
+                                                    <span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                                                        <i class="fas fa-check-circle mr-1"></i>
+                                                        Submitted
+                                                    </span>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
@@ -420,10 +426,10 @@
                                             Waiting 1d+
                                         </span>
                                     @endif
-                                    <button class="inline-flex items-center rounded-2xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                    <a href="{{ route('instructor.courses.assignments', $course) }}" class="inline-flex items-center rounded-2xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
                                         <i class="fas fa-file-alt mr-2"></i>
                                         View assignments
-                                    </button>
+                                    </a>
                                     <span class="inline-flex items-center rounded-2xl bg-white px-3.5 py-2 text-sm font-semibold text-gray-600">
                                         <i class="fas fa-history mr-2"></i>
                                         Last access: {{ $student->pivot->accessed_at ? $student->pivot->accessed_at->diffForHumans() : 'No activity yet' }}
@@ -476,29 +482,19 @@
                     </div>
 
                     <div class="space-y-3">
-                        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                            <div class="flex items-center justify-between">
-                                <p class="font-semibold text-gray-800">Module 2 reflection</p>
-                                <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">Pending</span>
+                        @forelse($submissions as $submission)
+                            <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                                <div class="flex items-center justify-between">
+                                    <p class="font-semibold text-gray-800">{{ $submission->courseSectionContent->content_name }}</p>
+                                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">Pending</span>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500">Submitted {{ $submission->created_at->diffForHumans() }} by {{ $submission->student->fullName() }}</p>
                             </div>
-                            <p class="mt-2 text-sm text-gray-500">Submitted 2 hours ago by Amina Yusuf</p>
-                        </div>
-
-                        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                            <div class="flex items-center justify-between">
-                                <p class="font-semibold text-gray-800">Capstone draft</p>
-                                <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">Reviewed</span>
+                        @empty
+                            <div class="rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-6 text-center">
+                                <p class="text-sm text-gray-500">No submissions found.</p>
                             </div>
-                            <p class="mt-2 text-sm text-gray-500">Feedback sent yesterday</p>
-                        </div>
-
-                        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                            <div class="flex items-center justify-between">
-                                <p class="font-semibold text-gray-800">Quiz recap</p>
-                                <span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700">In review</span>
-                            </div>
-                            <p class="mt-2 text-sm text-gray-500">Waiting for instructor feedback</p>
-                        </div>
+                        @endforelse
                     </div>
                 </div>
 

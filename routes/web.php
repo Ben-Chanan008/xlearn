@@ -36,7 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
 });
 
-Route::prefix('student')->middleware(['auth'])->group(function (){
+Route::prefix('student')->middleware(['auth'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('role-redirect');
     Route::get('courses/{course:slug}', [DashboardController::class, 'show'])->name('courses.show')->can('view', 'course');
     Route::get('courses/{course:slug}/learn', [DashboardController::class, 'learn'])->name('courses.learn');
@@ -53,7 +53,7 @@ Route::prefix('student')->middleware(['auth'])->group(function (){
     Route::delete('sections/{courseSection}/complete', [CourseController::class, 'uncompleteSection'])->name('sections.uncomplete');
 });
 
-Route::prefix('admin')->middleware(['auth'])->group(function (){
+Route::prefix('admin')->middleware(['auth'])->group(function () {
     Route::get('courses/create', [CourseController::class, 'create'])->name('courses.create')->can('create', App\Models\Course::class);
     Route::post('courses/store', [CourseController::class, 'store'])->name('courses.store');
     Route::delete('courses/{course}/delete', [CourseController::class, 'delete'])->name('courses.destroy')->can('manage', 'course');
@@ -61,21 +61,23 @@ Route::prefix('admin')->middleware(['auth'])->group(function (){
     Route::put('courses/{course}/update', [CourseController::class, 'update'])->name('courses.update')->can('manage', 'course');
 });
 
-Route::prefix('instructor')->middleware(['auth', 'role-redirect'])->group(function (){
+Route::prefix('instructor')->middleware(['auth', 'role-redirect'])->group(function () {
     Route::get('my-courses', [DashboardController::class, 'instructorCourses'])->name('instructor.courses');
     Route::get('dashboard', [DashboardController::class, 'instructorDashboard'])->name('instructor.dashboard')->middleware('role-redirect');
     Route::get('courses/{course}/manage', [InstructorController::class, 'showCourseManagementPage'])->name('instructor.courses.manage')->can('manage', 'course');
+    Route::get('courses/{course}/assignments', [InstructorController::class, 'assignments'])->name('instructor.courses.assignments')->can('manage', 'course');
+    Route::get('courses/{course}/assignments/{assignment}/students', [InstructorController::class, 'assignmentStudents'])->name('instructor.courses.assignment.students')->can('manage', 'course');
     Route::get('courses/{course}/my-students', [InstructorController::class, 'manageStudents'])->name('instructor.courses.students')->can('manage', 'course');
     Route::get('courses/{course}/students/{student}/messages', [MessageController::class, 'conversation'])->name('instructor.courses.conversation')->can('manage', 'course');
     Route::patch('courses/{course}/messages/read', [MessageController::class, 'markRead'])->name('instructor.courses.messages.read')->can('manage', 'course');
     Route::get('courses/{course}/sections/create', [CourseSectionController::class, 'create'])->name('instructor.courses.sections.create')->can('manage', 'course');
-    Route::post('courses/{course}/sections',[CourseSectionController::class, 'store'])->name('instructor.courses.sections.store')->can('manage', 'course');
+    Route::post('courses/{course}/sections', [CourseSectionController::class, 'store'])->name('instructor.courses.sections.store')->can('manage', 'course');
     Route::get('courses/{course}/sections/{courseSection}/edit', [CourseSectionController::class, 'edit'])->name('instructor.courses.sections.edit')->can('manage', 'course')->scopeBindings();
     Route::put('courses/{course}/sections/{courseSection}', [CourseSectionController::class, 'update'])->name('instructor.courses.sections.update')->can('manage', 'course')->scopeBindings();
     Route::delete('courses/{course}/sections/{courseSection}', [CourseSectionController::class, 'destroy'])->name('instructor.courses.sections.destroy')->can('manage', 'course')->scopeBindings();
     Route::patch('courses/{course}/sections/{courseSection}/name', [CourseSectionController::class, 'rename'])->name('instructor.courses.sections.rename')->can('manage', 'course')->scopeBindings();
 });
-/* 
+/*
 Route::get('test', function (Request $request) {
     \App\Events\OrderShipmentUpdated::dispatch();
 }); */
