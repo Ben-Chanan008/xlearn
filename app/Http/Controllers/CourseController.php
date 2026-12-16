@@ -31,8 +31,9 @@ class CourseController extends Controller
         $first_letter = Str::charAt($name, 0);
         $random_letters = Str::substr($name, 1, 3); // Take 3 letters from name
 
-        $numbers = Arr::join(Arr::random($num, 3),'');
-        return strtoupper($first_letter . $random_letters . $numbers);
+        $numbers = Arr::join(Arr::random($num, 3), '');
+
+        return strtoupper($first_letter.$random_letters.$numbers);
     }
 
     public function store(CourseRequest $request)
@@ -48,8 +49,9 @@ class CourseController extends Controller
 
         $course = Course::create($validated);
 
-        if($course)
+        if ($course) {
             return redirect()->route('dashboard')->with('success', 'Course created successfully');
+        }
 
         return back()->with('error', 'Something went wrong');
     }
@@ -58,16 +60,18 @@ class CourseController extends Controller
     {
         $course_code = $this->generateCode('XLEARN');
 
-        while(Course::where(['course_code' => $course_code])->exists())
+        while (Course::where(['course_code' => $course_code])->exists()) {
             $course_code = $this->generateCode('XLEARN');
+        }
 
         return view('course.create', compact('course_code'));
     }
 
     public function enroll(Request $request, Course $course)
     {
-        if (Gate::allows('enrolled', $course))
+        if (Gate::allows('enrolled', $course)) {
             return redirect()->route('courses.learn', $course);
+        }
 
         return view('course.enroll', compact('course'));
     }
@@ -76,26 +80,28 @@ class CourseController extends Controller
     {
         Gate::authorize('enroll', $course);
 
-        if (!Gate::denies('enrolled', $course))
+        if (! Gate::denies('enrolled', $course)) {
             abort(403);
+        }
 
-        //check seating isn't full
-        //check access is still valid
+        // check seating isn't full
+        // check access is still valid
         //
         $request->validate([
             'card_number' => 'required',
             'expiry_date' => 'required|max:5',
             'cvv' => 'required',
-            'name_on_card' => 'required'
+            'name_on_card' => 'required',
         ]);
 
         $number_of_students = $course->max_students;
         $number_of_enrolled = $course->students()->get()->count();
 
-        //TODO: create a waitlist            
-        if($number_of_enrolled === $number_of_students){
-            if($course->status !== 'active')
+        // TODO: create a waitlist
+        if ($number_of_enrolled === $number_of_students) {
+            if ($course->status !== 'active') {
                 return back()->with('error', 'Course is full, wait for the next available seats');
+            }
         }
 
         try {
@@ -106,7 +112,7 @@ class CourseController extends Controller
                 'expiry_date' => $request->expiry_date,
                 'cvv' => Hash::make($request->cvv),
             ]);
-            //TODO: charge the user
+            // TODO: charge the user
 
             $course->students()->syncWithoutDetaching($request->user()->id);
 
@@ -115,7 +121,7 @@ class CourseController extends Controller
 
             return redirect()->route('my-courses')->with('success', 'Course enrolled successfully');
         } catch (\Exception $e) {
-//            dd($e->getMessage());
+            //            dd($e->getMessage());
             return back()->with('error', 'Something went wrong');
         }
     }
@@ -149,6 +155,7 @@ class CourseController extends Controller
         Gate::authorize('manage', $course);
 
         $course->delete();
+
         return back()->with('success', 'Course deleted successfully');
     }
 
@@ -164,10 +171,11 @@ class CourseController extends Controller
             'assignment.*' => ':ordinal-position file',
         ]);
 
-        if (Gate::denies('enrolled', $course))
+        if (Gate::denies('enrolled', $course)) {
             return redirect()->back()->with('error', 'You are not enrolled in this course.');
+        }
 
-        try{
+        try {
             // Store the assignment file
             foreach ($request->file('assignment') as $file) {
                 $path = $file->store("assignments/course-$course->course_code/section-#{$courseSectionContent->courseSection->id}", 'public');
@@ -188,9 +196,10 @@ class CourseController extends Controller
             return back()->with('success', 'Assignment submitted successfully.');
         } catch (\Exception $e) {
             Log::error("Assignment submission error {$e->getMessage()}");
+
             return back()->with('error', 'An error occurred.');
         }
-    } 
+    }
 
     public function completeContent(ToggleContentCompletionRequest $request, CourseSectionsContent $courseSectionsContent)
     {
@@ -214,13 +223,33 @@ class CourseController extends Controller
 
     public function showGrades(Request $request, Course $course)
     {
+        $studentId = Auth::id();
         $gradeable = $course->courseSections()
-                    ->with(
-                        ['sectionContents' => fn($q) => $q->where('content_type', 'assignment')]
-                    )
-                    ->get()
-                    ->filter(fn($assignments) => $assignments->sectionContents->isNotEmpty());
+            ->with([
+                'sectionContents' => function ($q) use ($studentId) {
+                    $q->where('content_type', 'assignment')
+                        ->with(['assignments' => function ($q) use ($studentId) {
+                            $q->where('student_id', $studentId);
+                        }]);
+                },
+            ])
+            ->get()
+            ->filter(fn ($section) => $section->sectionContents->isNotEmpty());
 
-        return view('student.course-grades', compact('course', 'gradeable'));
+        $legend = [
+            ['label' => 'A+', 'value' => 100, 'color' => '#10b981'], // Emerald 500
+            ['label' => 'A', 'value' => 90, 'color' => '#10b981'],
+            ['label' => 'B', 'value' => 85, 'color' => '#3b82f6'], // Blue 500
+            ['label' => 'B-', 'value' => 80, 'color' => '#3b82f6'],
+            ['label' => 'C', 'value' => 75, 'color' => '#f59e0b'], // Amber 500
+            ['label' => 'C-', 'value' => 70, 'color' => '#f59e0b'],
+            ['label' => 'D', 'value' => 65, 'color' => '#f97316'], // Orange 500
+            ['label' => 'D-', 'value' => 60, 'color' => '#f97316'],
+            ['label' => 'E', 'value' => 55, 'color' => '#ef4444'], // Red 500
+            ['label' => 'E-', 'value' => 50, 'color' => '#ef4444'],
+            ['label' => 'F', 'value' => 45, 'color' => '#7f1d1d'], // Red 900
+        ];
+
+        return view('student.course-grades', compact('course', 'gradeable', 'legend'));
     }
 }

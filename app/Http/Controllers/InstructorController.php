@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GradeSubmissionRequest;
 use App\Models\AssignmentSubmission;
 use App\Models\Course;
 use App\Models\CourseSectionsContent;
 use App\Models\Message;
+use App\Models\User;
 use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use ZipArchive;
 
 class InstructorController extends Controller
 {
@@ -107,5 +111,50 @@ class InstructorController extends Controller
             ->paginate(20);
 
         return view('instructor.assignment-students', compact('course', 'assignment', 'students'));
+    }
+
+    public function grade(GradeSubmissionRequest $request, Course $course, AssignmentSubmission $submission)
+    {
+        Gate::authorize('manage', $course);
+
+        $submission->update($request->validated());
+
+        $courseContent = $submission->courseSectionContent;
+        $submission->student->notify(new \App\Notifications\AssignmentGraded($courseContent));
+
+        return back()->with('success', 'Assignment graded successfully.');
+    }
+
+    public function downloadZip(Course $course, CourseSectionsContent $assignment, User $student)
+    {
+        Gate::authorize('manage', $course);
+
+        $submissions = AssignmentSubmission::where('course_sections_content_id', $assignment->id)
+            ->where('student_id', $student->id)
+            ->get();
+
+        if ($submissions->isEmpty()) {
+            abort(404, 'No submissions found for this student.');
+        }
+
+        $zipFileName = "{$student->first_name} {$student->last_name} - {$course->course_code} - {$assignment->content_name}.zip";
+        $zipFileName = str_replace(['/', '\\', '?', '%', '*', ':', '|', '"', '<', '>'], '-', $zipFileName);
+
+        return response()->streamDownload(function () use ($submissions) {
+            $zip = new ZipArchive;
+            $tempFile = tempnam(sys_get_temp_dir(), 'zip');
+
+            if ($zip->open($tempFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+                foreach ($submissions as $submission) {
+                    $filePath = $submission->assignment_file;
+                    if (Storage::disk('public')->exists($filePath)) {
+                        $zip->addFromString(basename($filePath), Storage::disk('public')->get($filePath));
+                    }
+                }
+                $zip->close();
+                readfile($tempFile);
+                unlink($tempFile);
+            }
+        }, $zipFileName);
     }
 }

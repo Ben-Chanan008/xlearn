@@ -27,11 +27,39 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($section->sectionContents as $content)
-                                        @if($content->content_type === 'assignment' /** change content type to hasAssignment**/)
-                                            <tr class="border-b border-b-gray-400">
-                                                <td class="p-4 text-xl">{{ $content->content_name }}</td>
-                                                <td class="p-4 font-bold text-center">A+</td>
-                                                <td class="p-4 font-bold text-center">100%</td>
+                                        @php
+                                            $submission = $content->assignments->first();
+                                            $gradeItem = null;
+                                            if ($submission && $submission->grade) {
+                                                $gradeItem = collect($legend)->first(fn($item) => (float)$item['value'] === (float)$submission->grade);
+                                            }
+                                        @endphp
+                                        @if($content->content_type === 'assignment')
+                                            <tr class="border-b border-b-gray-400 last:border-0">
+                                                <td class="p-4 text-xl">
+                                                    {{ $content->content_name }}
+                                                    @if($submission && $submission->feedback)
+                                                        <div class="mt-2 text-sm text-gray-300 italic">
+                                                            <i class="fas fa-comment-dots mr-1"></i> {{ $submission->feedback }}
+                                                        </div>
+                                                    @endif
+                                                </td>
+                                                <td class="p-4 font-bold text-center">
+                                                    @if($gradeItem)
+                                                        <span style="color: {{ $gradeItem['color'] }}">{{ $gradeItem['label'] }}</span>
+                                                    @elseif($submission && $submission->grade)
+                                                        {{ $submission->grade }}
+                                                    @else
+                                                        <span class="text-gray-400">—</span>
+                                                    @endif
+                                                </td>
+                                                <td class="p-4 font-bold text-center">
+                                                    @if($submission && $submission->grade)
+                                                        {{ $submission->grade }}%
+                                                    @else
+                                                        <span class="text-gray-400">—</span>
+                                                    @endif
+                                                </td>
                                             </tr>
                                         @endif
                                     @endforeach

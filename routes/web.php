@@ -76,6 +76,9 @@ Route::prefix('instructor')->middleware(['auth', 'role-redirect'])->group(functi
     Route::put('courses/{course}/sections/{courseSection}', [CourseSectionController::class, 'update'])->name('instructor.courses.sections.update')->can('manage', 'course')->scopeBindings();
     Route::delete('courses/{course}/sections/{courseSection}', [CourseSectionController::class, 'destroy'])->name('instructor.courses.sections.destroy')->can('manage', 'course')->scopeBindings();
     Route::patch('courses/{course}/sections/{courseSection}/name', [CourseSectionController::class, 'rename'])->name('instructor.courses.sections.rename')->can('manage', 'course')->scopeBindings();
+
+    Route::post('courses/{course}/submissions/{submission}/grade', [InstructorController::class, 'grade'])->name('instructor.submissions.grade');
+    Route::get('courses/{course}/assignments/{assignment}/students/{student}/download-zip', [InstructorController::class, 'downloadZip'])->name('instructor.submissions.download-zip');
 });
 /*
 Route::get('test', function (Request $request) {
