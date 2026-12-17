@@ -7,7 +7,7 @@ use App\Models\Course;
 use App\Models\CourseSection;
 use App\Models\CourseSectionsContent;
 use App\Models\User;
-use App\Notifications\AssignmentGraded;
+use App\Notifications\AssignmentMissed;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -68,7 +68,7 @@ class MissedAssignmentsTest extends TestCase
         $this->assertSame($this->student->id, $submission->student_id);
         $this->assertTrue($submission->isMissed());
         $this->assertEquals(0, $submission->grade);
-        Notification::assertSentTo($this->student, AssignmentGraded::class);
+        Notification::assertSentTo($this->student, AssignmentMissed::class);
     }
 
     public function test_each_assignment_is_checked_on_its_own(): void
@@ -82,8 +82,8 @@ class MissedAssignmentsTest extends TestCase
 
         $this->assertFalse($submitted->assignments()->sole()->isMissed());
         $this->assertTrue($missed->assignments()->sole()->isMissed());
-        Notification::assertSentToTimes($this->student, AssignmentGraded::class, 1);
-        Notification::assertSentTo($this->student, AssignmentGraded::class, fn ($notification) => $notification->assignment->is($missed));
+        Notification::assertSentToTimes($this->student, AssignmentMissed::class, 1);
+        Notification::assertSentTo($this->student, AssignmentMissed::class, fn ($notification) => $notification->assignment->is($missed));
     }
 
     public function test_nothing_happens_before_the_due_date(): void
@@ -110,7 +110,7 @@ class MissedAssignmentsTest extends TestCase
         $this->assertSame(1, $assignment->assignments()->where('student_id', $submitter->id)->count());
         $this->assertFalse($assignment->assignments()->where('student_id', $submitter->id)->sole()->isMissed());
         $this->assertSame(0, $assignment->assignments()->where('student_id', $lateEnroller->id)->count());
-        Notification::assertNotSentTo([$submitter, $lateEnroller], AssignmentGraded::class);
+        Notification::assertNotSentTo([$submitter, $lateEnroller], AssignmentMissed::class);
     }
 
     public function test_draft_courses_and_assignments_without_a_due_date_are_skipped(): void
@@ -138,7 +138,7 @@ class MissedAssignmentsTest extends TestCase
         (new GradeMissedAssignments)->handle();
 
         $this->assertSame(1, $assignment->assignments()->count());
-        Notification::assertSentToTimes($this->student, AssignmentGraded::class, 1);
+        Notification::assertSentToTimes($this->student, AssignmentMissed::class, 1);
     }
 
     public function test_the_instructor_can_regrade_a_missed_assignment(): void
