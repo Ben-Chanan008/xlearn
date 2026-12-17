@@ -202,7 +202,8 @@
         <div class="space-y-4">
             @if($students->count() > 0)
                 <div class="grid grid-cols-12 px-8 py-3 text-xs font-bold uppercase tracking-widest text-gray-400">
-                    <div class="col-span-12 md:col-span-5">Student Information</div>
+                    <div class="col-span-12 md:col-span-3">Student Information</div>
+                    <div class="hidden md:block md:col-span-2 text-center">Due Date</div>
                     <div class="hidden md:block md:col-span-2 text-center">Submitted</div>
                     <div class="hidden md:block md:col-span-2 text-center">Status</div>
                     <div class="hidden md:block md:col-span-3 text-right">Actions</div>
@@ -214,7 +215,7 @@
                     @endphp
                     <div class="group bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition duration-300">
                         <div class="grid grid-cols-12 items-center gap-4">
-                            <div class="col-span-12 md:col-span-5">
+                            <div class="col-span-12 md:col-span-3">
                                 <div class="flex items-center gap-4">
                                     <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 shrink-0">
                                         <i class="fas fa-user text-xl"></i>
@@ -228,7 +229,16 @@
                                 </div>
                             </div>
 
-                            <div class="col-span-6 md:col-span-2 text-center">
+                            <div class="col-span-4 md:col-span-2 text-center">
+                                @if($assignment->due_at)
+                                    <p class="text-sm font-bold text-primary"><i class="fas fa-calendar-day mr-1 text-xs"></i>{{ $assignment->due_at->format('M d, Y') }}</p>
+                                    <p class="text-xs font-semibold text-primary/60">{{ $assignment->due_at->format('h:i A') }}</p>
+                                @else
+                                    <p class="text-sm font-bold text-gray-300">No due date</p>
+                                @endif
+                            </div>
+
+                            <div class="col-span-4 md:col-span-2 text-center">
                                 @if($submission && ! $submission->isMissed())
                                     <p class="text-sm font-bold text-gray-900">{{ $submission->created_at->format('M d, Y') }}</p>
                                     <p class="text-xs text-gray-400">{{ $submission->created_at->format('h:i A') }}</p>
@@ -237,7 +247,7 @@
                                 @endif
                             </div>
 
-                            <div class="col-span-6 md:col-span-2 flex justify-center">
+                            <div class="col-span-4 md:col-span-2 flex justify-center">
                                 @if($submission)
                                     @if($submission->isMissed())
                                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold shadow-sm border border-red-100">

@@ -37,7 +37,7 @@ class CourseSectionsContent extends Model
         return $this->hasMany(AssignmentSubmission::class);
     }
 
-    // Past due for a student who enrolled before the due date; same rule as GradeMissedAssignments
+    // Past due for a student who enrolled before the due date; used by submitAssignment and GradeMissedAssignments
     public function closedFor(?CarbonInterface $enrolledAt): bool
     {
         return $this->due_at?->isPast() && $enrolledAt?->lt($this->due_at);

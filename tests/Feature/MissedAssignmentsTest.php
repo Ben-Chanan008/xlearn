@@ -71,6 +71,21 @@ class MissedAssignmentsTest extends TestCase
         Notification::assertSentTo($this->student, AssignmentGraded::class);
     }
 
+    public function test_each_assignment_is_checked_on_its_own(): void
+    {
+        $submitted = $this->assignment();
+        $missed = $this->assignment();
+        $submitted->assignments()->create(['student_id' => $this->student->id, 'assignment_file' => 'essay.pdf']);
+        $this->travel(2)->days();
+
+        (new GradeMissedAssignments)->handle();
+
+        $this->assertFalse($submitted->assignments()->sole()->isMissed());
+        $this->assertTrue($missed->assignments()->sole()->isMissed());
+        Notification::assertSentToTimes($this->student, AssignmentGraded::class, 1);
+        Notification::assertSentTo($this->student, AssignmentGraded::class, fn ($notification) => $notification->assignment->is($missed));
+    }
+
     public function test_nothing_happens_before_the_due_date(): void
     {
         $assignment = $this->assignment();
