@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CheckoutRequest;
 use App\Http\Requests\CompleteSectionRequest;
 use App\Http\Requests\CourseRequest;
 use App\Http\Requests\ToggleContentCompletionRequest;
@@ -76,7 +77,7 @@ class CourseController extends Controller
         return view('course.enroll', compact('course'));
     }
 
-    public function checkout(Request $request, Course $course)
+    public function checkout(CheckoutRequest $request, Course $course)
     {
         Gate::authorize('enroll', $course);
 
@@ -87,13 +88,6 @@ class CourseController extends Controller
         // check seating isn't full
         // check access is still valid
         //
-        $request->validate([
-            'card_number' => 'required',
-            'expiry_date' => 'required|max:5',
-            'cvv' => 'required',
-            'name_on_card' => 'required',
-        ]);
-
         $number_of_students = $course->max_students;
         $number_of_enrolled = $course->students()->get()->count();
 
