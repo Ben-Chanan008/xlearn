@@ -54,6 +54,19 @@ class AssignmentSubmittedNotificationTest extends TestCase
             $notification->toArray($this->course->owner)['body'] === "{$this->student->shortName()} submitted assignment for Week 3 Essay");
     }
 
+    public function test_the_file_is_stored_in_a_folder_a_url_can_reach(): void
+    {
+        $this->course->students()->attach($this->student, ['course_progress' => 0]);
+
+        $this->submit(1)->assertSessionHas('success');
+
+        // A # would turn the rest of the /storage URL into a fragment
+        $path = $this->assignment->assignments()->sole()->assignment_file;
+        $this->assertStringStartsWith("assignments/course-{$this->course->course_code}/section-{$this->assignment->course_section_id}/", $path);
+        $this->assertStringNotContainsString('#', $path);
+        Storage::disk('public')->assertExists($path);
+    }
+
     public function test_a_non_enrolled_students_submission_sends_nothing(): void
     {
         $this->submit(1)->assertSessionHas('error');
