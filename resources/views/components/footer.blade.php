@@ -1,8 +1,8 @@
-<footer class="p-16 text-white gap-16 bg-black flex justify-around items-center">
-    <img src="{{asset('images/logo.png')}}" alt="" />
+<footer class="flex flex-col items-center gap-8 bg-black p-8 text-center text-white md:flex-row md:justify-around md:gap-16 md:p-16 md:text-left">
+    <img src="{{asset('images/logo.png')}}" alt="xlearn" class="w-48 md:w-auto" />
     <div>
         <h2 class="text-2xl font-bold mb-3">Quick Links</h2>
-        <ul class="ml-3">
+        <ul class="space-y-1 md:ml-3">
             <li><a href="{{ route('home') }}">Home</a></li>
             @guest
                 <li><a href="{{ route('login') }}">Sign In</a></li>

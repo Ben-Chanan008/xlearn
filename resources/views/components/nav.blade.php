@@ -1,35 +1,28 @@
 <nav>
-    <div class="grid grid-cols-3 py-8 px-16 items-center justify-around">
-        <img src="{{ asset('images/logo.png') }}" alt="logo" class="w-50"/>
+    <div class="flex items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:grid lg:grid-cols-3 lg:px-16 lg:py-8">
+        <a href="{{ route('home') }}" class="shrink-0">
+            <img src="{{ asset('images/logo.png') }}" alt="xlearn" class="w-28 sm:w-40 lg:w-50"/>
+        </a>
 
-        <div class="flex space-x-8 w-full items-center justify-center">
-            <ul class="flex font-semibold justify-center space-x-5">
-            @if(auth()->check())
-                <li><a href="{{ route('home') }}" class="text-xl">Home</a></li>
-            @else
+        {{-- On phones the logo goes home and the account menu has Dashboard --}}
+        <ul class="hidden items-center justify-center space-x-8 font-semibold lg:flex">
+            <li><a href="{{ route('home') }}" class="text-xl">Home</a></li>
+            @auth
                 <li><a href="{{ route('dashboard') }}" class="text-xl">Dashboard</a></li>
-            @endif
-                <li><a href="{{ route('home') }}" class="text-xl">About</a></li>
-                <li><a href="{{ route('home') }}" class="text-xl">Learn</a></li>
-            </ul>
-            {{-- <div class="border-b-2 w-full flex items-center space-x-2 py-2">
-                <i class="fas fa-magnifying-glass"></i>
-                <input type="text" class="w-full focus:outline-none" placeholder="Search...">
-            </div> --}}
-        </div>
-
+            @endauth
+        </ul>
 
         @auth
-            <div class="flex mx-auto items-center space-x-3 relative" x-data="{ open: false }">
+            <div class="relative flex items-center space-x-3 lg:mx-auto" x-data="{ open: false }">
                 <button @click="open = !open" class="flex items-center space-x-3 focus:outline-none cursor-pointer">
                     @if(auth()->user()->avatarUrl())
-                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->fullName() }}" class="h-15 w-15 rounded-full object-cover border border-gray-100 shadow-sm">
+                        <img src="{{ auth()->user()->avatarUrl() }}" alt="{{ auth()->user()->fullName() }}" class="h-11 w-11 rounded-full object-cover border border-gray-100 shadow-sm sm:h-15 sm:w-15">
                     @else
-                        <div class="rounded-full h-15 w-15 flex justify-center items-center bg-gray-50 border border-gray-100 shadow-sm">
-                            <i class="fas fa-2x fa-user text-gray-400"></i>
+                        <div class="flex h-11 w-11 items-center justify-center rounded-full border border-gray-100 bg-gray-50 shadow-sm sm:h-15 sm:w-15">
+                            <i class="fas fa-user text-gray-400 sm:text-2xl"></i>
                         </div>
                     @endif
-                    <div class="text-left">
+                    <div class="hidden text-left sm:block">
                         <p class="text-xs text-gray-500 leading-none">Hello,</p>
                         <p class="font-bold text-gray-800">{{ auth()->user()->fullName()}} <i class="fas fa-chevron-down ml-1 text-xs transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i></p>
                     </div>
@@ -69,9 +62,9 @@
                 <x-notification-bell />
             </div>
         @else
-            <div class="flex justify-center space-x-3">
-                <a href="{{ route('register') }}" class="bg-primary text-white p-3 rounded-xl font-bold cursor-pointer">Get Started <i class="fas fa-circle-play"></i></a>
-                <a href="{{ route('login') }}" class="bg-primary text-white p-3 rounded-xl font-bold cursor-pointer">Sign In <i class="fas fa-lock"></i></a>
+            <div class="flex items-center justify-end space-x-2 sm:space-x-3 lg:justify-center">
+                <a href="{{ route('register') }}" class="rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white sm:p-3 sm:text-base">Get Started <i class="fas fa-circle-play hidden sm:inline"></i></a>
+                <a href="{{ route('login') }}" class="rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white sm:p-3 sm:text-base">Sign In <i class="fas fa-lock hidden sm:inline"></i></a>
             </div>
         @endauth
     </div>
