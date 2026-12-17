@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\CheckInactiveMessages;
+use App\Jobs\GradeMissedAssignments;
 use App\Jobs\RecalculateInstructorRatings;
 use App\Jobs\SendAssignmentDueReminders;
 use App\Jobs\SendReplyReminders;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $schedule->job(new SendReplyReminders())->hourly();
         $schedule->job(new SendAssignmentDueReminders())->dailyAt('09:00');
+        $schedule->job(new GradeMissedAssignments())->hourly();
 
         $schedule->command('model:prune')->daily();
     })
