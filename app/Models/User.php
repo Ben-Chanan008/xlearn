@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Notifications\ResetPassword;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
@@ -63,6 +64,12 @@ class User extends Authenticatable
             'on_time_rate' => 'integer',
             'rating_updated_at' => 'datetime',
         ];
+    }
+
+    // Use the queued, themed reset email instead of Laravel's default
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPassword($token));
     }
 
     public function fullName(): string

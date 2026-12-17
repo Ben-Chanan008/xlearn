@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseSectionController;
 use App\Http\Controllers\DashboardController;
@@ -23,6 +24,9 @@ Route::post('sign-up', [AuthController::class, 'register'])->name('register.post
 
 Route::post('logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 Route::view('forgot-password', 'auth.forgot-password')->name('password.request')->middleware('guest');
+Route::post('forgot-password', [PasswordResetController::class, 'store'])->name('password.email')->middleware(['guest', 'throttle:5,1']);
+Route::get('reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset')->middleware('guest');
+Route::post('reset-password', [PasswordResetController::class, 'update'])->name('password.update')->middleware('guest');
 Route::post('send-message', [MessageController::class, '__invoke'])->name('send-message')->middleware('auth');
 
 // Students and instructors both open profiles, so these sit outside the student/instructor prefixes
