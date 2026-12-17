@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,5 +35,11 @@ class CourseSectionsContent extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(AssignmentSubmission::class);
+    }
+
+    // Past due for a student who enrolled before the due date; same rule as GradeMissedAssignments
+    public function closedFor(?CarbonInterface $enrolledAt): bool
+    {
+        return $this->due_at?->isPast() && $enrolledAt?->lt($this->due_at);
     }
 }

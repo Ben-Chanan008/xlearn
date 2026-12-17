@@ -175,6 +175,11 @@ class CourseController extends Controller
             return redirect()->back()->with('error', 'You are not enrolled in this course.');
         }
 
+        $enrolledAt = $course->students()->whereKey(Auth::id())->first()->pivot->created_at;
+        if ($courseSectionContent->closedFor($enrolledAt)) {
+            return back()->with('error', 'This assignment is past its due date and no longer accepts submissions.');
+        }
+
         try {
             // Store the assignment file
             foreach ($request->file('assignment') as $file) {

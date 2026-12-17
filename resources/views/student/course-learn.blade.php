@@ -356,6 +356,18 @@
                                     @if($content->content_type === 'assignment')
                                         <div class="mt-4 gap-3">
                                             <p class="font-bold uppercase my-3 text-sm">Assignments</p>
+                                            @if($content->closedFor($enrolledAt))
+                                                <div class="p-6 border border-dashed rounded-xl text-center text-sm text-gray-600">
+                                                    <i class="fas fa-lock text-golden"></i>
+                                                    <span class="block mt-2 font-semibold">Closed for submission</span>
+                                                    @unless($done)
+                                                        {{-- The 0 lands within the hour; the instructor can change it later --}}
+                                                        <span class="mt-2 inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+                                                            Missed · {{ (float) ($missedGrades[$content->id] ?? 0) }}
+                                                        </span>
+                                                    @endunless
+                                                </div>
+                                            @else
                                             <form action="{{ route('courses.submit-assignment', $content->id) }}" method="POST" data-assignment-form enctype="multipart/form-data">
                                                 @csrf
                                                 <label for="assignment-{{ $content->id }}" class="hover:cursor-pointer my-4">
@@ -380,6 +392,7 @@
                                                     <p class="text-red-500 my-2 text-sm">{{ $message }}</p>
                                                 @enderror
                                             </form>
+                                            @endif
                                             <span class="inline-block mt-3 text-xs font-semibold text-slate-600">
                                                 @if($content->due_at)
                                                     {{-- UTC fallback until the script shows it in the student's time zone --}}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\OrderShipmentUpdated;
+use App\Models\AssignmentSubmission;
 use App\Models\Course;
 use App\Models\Message;
 use App\Models\User;
@@ -58,10 +59,17 @@ class DashboardController extends Controller
                             ->whereRelation('courseSection', 'course_id', $course->id)
                             ->pluck('course_sections_content_id');
 
+        // Closed assignments show the missed grade instead of the upload form
+        $enrolledAt = $pivot->created_at;
+        $missedGrades = AssignmentSubmission::where('student_id', Auth::id())
+                            ->whereNull('assignment_file')
+                            ->whereRelation('courseSectionContent.courseSection', 'course_id', $course->id)
+                            ->pluck('grade', 'course_sections_content_id');
+
         // Mocking instructor online status for now
         $instructorOnline = true; // In a real app, you'd check this via a session or similar
 
-        return view('student.course-learn', compact('course', 'progress', 'studentCount', 'instructorOnline', 'completedIds'));
+        return view('student.course-learn', compact('course', 'progress', 'studentCount', 'instructorOnline', 'completedIds', 'enrolledAt', 'missedGrades'));
     }
 
     public function myCourses(Request $request)
