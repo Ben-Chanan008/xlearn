@@ -131,6 +131,7 @@ class InstructorController extends Controller
 
         $submissions = AssignmentSubmission::where('course_sections_content_id', $assignment->id)
             ->where('student_id', $student->id)
+            ->whereNotNull('assignment_file')
             ->get();
 
         if ($submissions->isEmpty()) {

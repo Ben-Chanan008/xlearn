@@ -91,7 +91,11 @@
 
                     // Populate Files
                     submissionsListEl.innerHTML = '';
-                    submissions.forEach((sub, index) => {
+                    // Missed rows have no file to list
+                    if (submissions.every(sub => !sub.assignment_file)) {
+                        submissionsListEl.innerHTML = '<p class="p-4 bg-red-50 rounded-2xl border border-red-100 text-sm font-bold text-red-700"><i class="fas fa-ban mr-2"></i>Missed: nothing was submitted before the due date.</p>';
+                    }
+                    submissions.filter(sub => sub.assignment_file).forEach((sub, index) => {
                         const fileName = sub.assignment_file.split('/').pop();
                         const fileUrl = `/storage/${sub.assignment_file}`;
 
@@ -134,7 +138,7 @@
                         const actionUrl = `{{ route('instructor.submissions.grade', [$course, ':submissionId']) }}`.replace(':submissionId', firstSubmission.id);
                         gradingForm.setAttribute('action', actionUrl);
 
-                        if (firstSubmission.grade) {
+                        if (firstSubmission.grade !== null) {
                             // Find the label matching the value
                             const item = legend.find(l => parseFloat(l.value) === parseFloat(firstSubmission.grade));
                             if (item) {
@@ -225,7 +229,7 @@
                             </div>
 
                             <div class="col-span-6 md:col-span-2 text-center">
-                                @if($submission)
+                                @if($submission && ! $submission->isMissed())
                                     <p class="text-sm font-bold text-gray-900">{{ $submission->created_at->format('M d, Y') }}</p>
                                     <p class="text-xs text-gray-400">{{ $submission->created_at->format('h:i A') }}</p>
                                 @else
@@ -235,7 +239,12 @@
 
                             <div class="col-span-6 md:col-span-2 flex justify-center">
                                 @if($submission)
-                                    @if($submission->grade)
+                                    @if($submission->isMissed())
+                                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold shadow-sm border border-red-100">
+                                            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                            Missed · {{ (float) $submission->grade }}
+                                        </div>
+                                    @elseif($submission->grade !== null)
                                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tea-green text-green-700 text-xs font-bold shadow-sm">
                                             <span class="w-2 h-2 rounded-full bg-green-500"></span>
                                             Graded
@@ -255,6 +264,7 @@
 
                             <div class="col-span-12 md:col-span-3 flex justify-end gap-2">
                                 @if($submission)
+                                    @unless($submission->isMissed())
                                     <button
                                         class="grade-button hover:cursor-pointer flex-1 md:flex-none px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                                         data-student="{{ json_encode($student) }}"
@@ -263,13 +273,14 @@
                                         <i class="fas fa-eye text-xs text-gray-400"></i>
                                         View
                                     </button>
+                                    @endunless
                                     <button
                                         class="grade-button hover:cursor-pointer flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:opacity-90 shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-2 group-hover:scale-105"
                                         data-student="{{ json_encode($student) }}"
                                         data-submissions="{{ json_encode($student->assignmentSubmissions) }}"
                                     >
                                         <i class="fas fa-pen-nib text-xs"></i>
-                                        {{ $submission->grade ? 'Re-grade' : 'Grade' }}
+                                        {{ $submission->grade !== null ? 'Re-grade' : 'Grade' }}
                                     </button>
                                 @else
                                     <button disabled class="opacity-50 cursor-not-allowed flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-gray-100 text-gray-400 font-bold text-sm flex items-center justify-center gap-2">

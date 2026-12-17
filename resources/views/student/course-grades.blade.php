@@ -30,7 +30,7 @@
                                         @php
                                             $submission = $content->assignments->first();
                                             $gradeItem = null;
-                                            if ($submission && $submission->grade) {
+                                            if ($submission && $submission->grade !== null) {
                                                 $gradeItem = collect($legend)->first(fn($item) => (float)$item['value'] === (float)$submission->grade);
                                             }
                                         @endphp
@@ -47,14 +47,17 @@
                                                 <td class="p-4 font-bold text-center">
                                                     @if($gradeItem)
                                                         <span style="color: {{ $gradeItem['color'] }}">{{ $gradeItem['label'] }}</span>
-                                                    @elseif($submission && $submission->grade)
-                                                        {{ $submission->grade }}
+                                                    @elseif($submission && $submission->grade !== null)
+                                                        {{ (float) $submission->grade }}
                                                     @else
                                                         <span class="text-gray-400">—</span>
                                                     @endif
+                                                    @if($submission?->isMissed())
+                                                        <span class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">Missed</span>
+                                                    @endif
                                                 </td>
                                                 <td class="p-4 font-bold text-center">
-                                                    @if($submission && $submission->grade)
+                                                    @if($submission && $submission->grade !== null)
                                                         {{ $submission->grade }}%
                                                     @else
                                                         <span class="text-gray-400">—</span>
