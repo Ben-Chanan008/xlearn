@@ -119,8 +119,7 @@ class InstructorController extends Controller
 
         $submission->update($request->validated());
 
-        $courseContent = $submission->courseSectionContent;
-        $submission->student->notify(new \App\Notifications\AssignmentGraded($courseContent));
+        $submission->student->notify(new \App\Notifications\AssignmentGraded($submission));
 
         return back()->with('success', 'Assignment graded successfully.');
     }

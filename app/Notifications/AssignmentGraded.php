@@ -2,24 +2,23 @@
 
 namespace App\Notifications;
 
+use App\Models\AssignmentSubmission;
 use App\Models\CourseSectionsContent;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AssignmentGraded extends Notification
+class AssignmentGraded extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct(
-        public  CourseSectionsContent $assignment,
-    )
+    public CourseSectionsContent $assignment;
+
+    public function __construct(public AssignmentSubmission $submission)
     {
-        //
+        $this->assignment = $submission->courseSectionContent;
         $this->afterCommit();
     }
 
@@ -33,15 +32,23 @@ class AssignmentGraded extends Notification
         return ['mail', 'broadcast', 'database'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+            ->subject("{$this->assignment->content_name} has been graded")
+            ->greeting("Hi {$notifiable->first_name},")
+            ->line($this->body())
+            ->action('See your grades', $this->url())
+            ->markdown('notifications::email', [
+                'eyebrow' => 'Assignment',
+                'details' => [
+                    'Assignment' => $this->assignment->content_name,
+                    'Course' => $this->assignment->courseSection->course->name,
+                    'Grade' => $this->grade(),
+                ],
+                // Only when the instructor left some
+                ...($this->submission->feedback ? ['callout' => "Feedback: {$this->submission->feedback}"] : []),
+            ]);
     }
 
     /**
@@ -49,23 +56,28 @@ class AssignmentGraded extends Notification
      *
      * @return array<string, mixed>
      */
-    public function toArray(object $notifiable): array
+    public function toArray(User $notifiable): array
     {
         return [
-            'title' => 'Assignment has just been graded',
+            'title' => 'Assignment graded',
             'body' => $this->body(),
             'url' => $this->url(),
-            'icon' => 'fa-pen-circle',
+            'icon' => 'fa-clipboard-check',
             'course_id' => $this->assignment->courseSection->course_id,
-            'content_id' => $this->assignment->id
+            'content_id' => $this->assignment->id,
         ];
+    }
+
+    private function grade(): string
+    {
+        return ((float) $this->submission->grade).'%';
     }
 
     private function body(): string
     {
         $course = $this->assignment->courseSection->course;
 
-        return "{$this->assignment->content_name} in {$course->name} has been graded at {$this->assignment->updated_at->format('M j \a\t g:i A')}. Check it out! here";
+        return "{$this->assignment->content_name} in {$course->name} was graded {$this->grade()} on {$this->submission->updated_at->format('M j \a\t g:i A')}.";
     }
 
     private function url(): string
