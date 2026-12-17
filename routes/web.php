@@ -22,7 +22,7 @@ Route::post('login', [AuthController::class, 'login'])->name('login.post')->midd
 Route::view('register', 'register')->name('register')->middleware('guest');
 Route::post('sign-up', [AuthController::class, 'register'])->name('register.post')->middleware('guest');
 
-Route::get('logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+Route::post('logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 Route::view('forgot-password', 'auth.forgot-password')->name('password.request')->middleware('guest');
 Route::post('send-message', [MessageController::class, '__invoke'])->name('send-message')->middleware('auth');
 

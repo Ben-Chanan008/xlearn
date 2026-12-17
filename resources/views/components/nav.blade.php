@@ -61,10 +61,14 @@
                         <span class="ml-2">Settings</span>
                     </a>
                     <hr class="my-1 border-gray-100">
-                    <a href="{{ route('logout') }}" class="flex items-center px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition duration-200">
-                        <i class="fas fa-sign-out-alt w-5"></i>
-                        <span class="ml-2 font-semibold">Logout</span>
-                    </a>
+                    {{-- POST, so another site can't log you out with a link or an image --}}
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="flex w-full cursor-pointer items-center px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition duration-200">
+                            <i class="fas fa-sign-out-alt w-5"></i>
+                            <span class="ml-2 font-semibold">Logout</span>
+                        </button>
+                    </form>
                 </div>
                 <x-notification-bell />
             </div>
