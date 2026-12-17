@@ -21,7 +21,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="{{ asset('message-alerts/src/main.js') }}"></script>
 </head>
-<body class="bg-tea-green relative min-h-screen overflow-x-hidden! max-w-[100vw]">
+<body class="bg-tea-green min-h-screen overflow-x-hidden! max-w-[100vw]">
     <x-success-banner />
     <x-nav />
     <section class="px-16">

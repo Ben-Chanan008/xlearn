@@ -25,4 +25,10 @@ class AssignmentSubmission extends Model
     {
         return $this->belongsTo(CourseSectionsContent::class, 'course_sections_content_id');
     }
+
+    // Missed rows are inserted by GradeMissedAssignments with no file
+    public function isMissed(): bool
+    {
+        return $this->assignment_file === null;
+    }
 }

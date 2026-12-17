@@ -53,7 +53,6 @@
                                             {{ $assignment->content_name }}
                                         </p>
                                         <div class="flex items-center gap-2 mt-0.5">
-                                            <p class="text-sm text-gray-500 line-clamp-1">{{ $assignment->content_information }}</p>
                                             @if($assignment->due_at && $assignment->due_at->isPast())
                                                 <span class="shrink-0 bg-red-50 text-red-600 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border border-red-100">
                                                     Closed for submission
