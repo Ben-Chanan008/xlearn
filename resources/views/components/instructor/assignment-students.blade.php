@@ -32,7 +32,6 @@
         }
     </style>
     <script>
-{{--        {{dd($legends)}}--}}
         document.addEventListener('DOMContentLoaded', () => {
             const modal = document.getElementById('gradingModal');
             const studentNameEl = document.getElementById('modalStudentName');
@@ -135,7 +134,6 @@
 
                     // Form Setup
                     if (firstSubmission.id) {
-                        console.log(firstSubmission);
                         const actionUrl = `{{ route('instructor.submissions.grade', [$course, ':submissionId']) }}`.replace(':submissionId', firstSubmission.id);
                         gradingForm.setAttribute('action', actionUrl);
 

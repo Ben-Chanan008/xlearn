@@ -66,10 +66,7 @@ class DashboardController extends Controller
                             ->whereRelation('courseSectionContent.courseSection', 'course_id', $course->id)
                             ->pluck('grade', 'course_sections_content_id');
 
-        // Mocking instructor online status for now
-        $instructorOnline = true; // In a real app, you'd check this via a session or similar
-
-        return view('student.course-learn', compact('course', 'progress', 'studentCount', 'instructorOnline', 'completedIds', 'enrolledAt', 'missedGrades'));
+        return view('student.course-learn', compact('course', 'progress', 'studentCount', 'completedIds', 'enrolledAt', 'missedGrades'));
     }
 
     public function myCourses(Request $request)

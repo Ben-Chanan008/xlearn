@@ -25,15 +25,5 @@ $activeClass = 'border-primary rounded-t-lg active group text-primary border-pri
                 </a>
             </li>
         @endif
-        <li class="mr-2">
-            <a href="#" class="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition duration-200">
-                <i class="fas fa-certificate mr-2"></i>Certificates
-            </a>
-        </li>
-        <li class="mr-2">
-            <a href="#" class="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition duration-200">
-                <i class="fas fa-cog mr-2"></i>Settings
-            </a>
-        </li>
     </ul>
 </div>

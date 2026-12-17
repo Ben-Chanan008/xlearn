@@ -115,7 +115,8 @@ class CourseController extends Controller
 
             return redirect()->route('my-courses')->with('success', 'Course enrolled successfully');
         } catch (\Exception $e) {
-            //            dd($e->getMessage());
+            Log::error("Checkout error {$e->getMessage()}");
+
             return back()->with('error', 'Something went wrong');
         }
     }
@@ -155,7 +156,6 @@ class CourseController extends Controller
 
     public function submitAssignment(Request $request, CourseSectionsContent $courseSectionContent)
     {
-        // dd($request->all());
         $course = $courseSectionContent->courseSection->course;
         $request->validate([
             'assignment' => ['required', 'array'],

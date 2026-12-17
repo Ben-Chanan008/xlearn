@@ -5,7 +5,6 @@
 
 			Echo.private('message.{{ $course->id }}.{{ auth()->id() }}.{{ $course->instructor_id }}')
 				.listen('MessageSent', ({ message }) => { 
-					console.log(message);
 					if(parseInt(me) != parseInt(message.sender_id))
 						addBubble(message.content, false, message.created_at)
 				})
@@ -23,7 +22,6 @@
 				if(e.key === 'Enter'){
 					sending = true;
 
-					// console.log(e.currentTarget)
 					sendMessage(textArea.value)
 						.then(sent => { sending = false; if (sent) textArea.value = ''; });
 				}
@@ -49,7 +47,6 @@
 				const response = await res.json();
 
 				if (res.ok){
-					console.log('Message sent successfully:', response.data)
     
 					addBubble(content, true, response.data.created_at);
 					

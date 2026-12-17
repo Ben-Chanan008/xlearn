@@ -29,7 +29,6 @@ class CoursePolicy
      */
     public function create(User $user): bool
     {
-//        dd($user->role === 'instructor');
         return $user->role === 'instructor' || $user->role === 'admin';
     }
 

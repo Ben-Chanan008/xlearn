@@ -71,11 +71,6 @@
                 </li>
             @endif
             <li class="mr-2">
-                <a href="#" class="inline-block p-4 border-b-2 {{ request()->routeIs('#') ? $activeClass : $inActiveClass }}">
-                    <i class="fas fa-certificate mr-2"></i>Certificates
-                </a>
-            </li>
-            <li class="mr-2">
                 <a href="{{ route('course.messages', $course) }}" data-messages-tab class="relative inline-block p-4 border-b-2 {{ request()->routeIs('course.messages') ? $activeClass : $inActiveClass }}">
                     <i class="fas fa-comment mr-2"></i>Messages
                     @if($unreadMessages)

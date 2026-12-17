@@ -2,7 +2,6 @@
     <script>
         const url = new URL("{{ url()->full() }}");
         let activeStudentId = url.searchParams.get('student');
-        // console.log(url.searchParams.get('student'));
         window.addEventListener('DOMContentLoaded', (e) => {
             const listen = (activeId) => {
                 // No student yet, or already listening to this one
@@ -251,7 +250,6 @@
                     .finally(() => sendButton.disabled = false);
             });
 
-            // console.log(messageForm);
 
             formSelect.addEventListener('change', (e) => {
                 activeStudentId = e.target.value;
@@ -266,7 +264,6 @@
                 /* Listen to the active student's channel */
                 listen(activeStudentId);
 
-                console.log(Object.keys(Echo.connector.channels))
 
                 toggleCardVisibility(activeStudentId);
             });

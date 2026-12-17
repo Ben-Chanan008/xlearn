@@ -56,10 +56,6 @@
                             <span class="ml-2">My profile</span>
                         </a>
                     @endif
-                    <a href="#" class="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition duration-200">
-                        <i class="fas fa-cog w-5 text-gray-400"></i>
-                        <span class="ml-2">Settings</span>
-                    </a>
                     <hr class="my-1 border-gray-100">
                     {{-- POST, so another site can't log you out with a link or an image --}}
                     <form method="POST" action="{{ route('logout') }}">

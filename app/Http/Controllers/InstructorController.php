@@ -37,7 +37,6 @@ class InstructorController extends Controller
 
     public function manageStudents(Request $request, Course $course): View
     {
-        // dd($request->all());
         $students = $course->students()
             ->withPivot(['course_progress', 'completed_at', 'accessed_at'])
             ->withCount(['assignmentSubmissions as submissions_count' => function ($query) use ($course) {
