@@ -8,10 +8,19 @@ class GradeSubmissionRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
+     * Only the course's instructor, and only for a submission in that course.
      */
     public function authorize(): bool
     {
-        return true; // Authorization handled in controller via Gate
+        $course = $this->route('course');
+
+        if ($this->user()->cannot('manage', $course))
+            return false;
+
+        // Someone else's submission behind this course's URL: as if it doesn't exist
+        abort_unless($this->route('submission')->courseSectionContent?->inCourse($course), 404);
+
+        return true;
     }
 
     /**

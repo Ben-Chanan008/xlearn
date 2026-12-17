@@ -37,6 +37,12 @@ class CourseSectionsContent extends Model
         return $this->hasMany(AssignmentSubmission::class);
     }
 
+    // Stops a URL pairing one instructor's course with another course's content
+    public function inCourse(Course $course): bool
+    {
+        return $this->courseSection?->course_id == $course->id;
+    }
+
     // Past due for a student who enrolled before the due date; used by submitAssignment and GradeMissedAssignments
     public function closedFor(?CarbonInterface $enrolledAt): bool
     {

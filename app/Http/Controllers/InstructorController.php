@@ -102,6 +102,7 @@ class InstructorController extends Controller
     public function assignmentStudents(Request $request, Course $course, CourseSectionsContent $assignment): View
     {
         Gate::authorize('manage', $course);
+        abort_unless($assignment->inCourse($course), 404);
 
         $students = $course->students()
             ->with(['assignmentSubmissions' => function ($query) use ($assignment) {
@@ -115,8 +116,6 @@ class InstructorController extends Controller
 
     public function grade(GradeSubmissionRequest $request, Course $course, AssignmentSubmission $submission)
     {
-        Gate::authorize('manage', $course);
-
         $submission->update($request->validated());
 
         $submission->student->notify(new \App\Notifications\AssignmentGraded($submission));
@@ -127,6 +126,7 @@ class InstructorController extends Controller
     public function downloadZip(Course $course, CourseSectionsContent $assignment, User $student)
     {
         Gate::authorize('manage', $course);
+        abort_unless($assignment->inCourse($course) && $course->students()->whereKey($student->id)->exists(), 404);
 
         $submissions = AssignmentSubmission::where('course_sections_content_id', $assignment->id)
             ->where('student_id', $student->id)
