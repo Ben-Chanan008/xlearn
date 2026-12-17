@@ -25,7 +25,7 @@ class GradeMissedAssignments implements ShouldQueue
         $assignments = CourseSectionsContent::where('content_type', 'assignment')
             ->where('due_at', '<', $now)
             ->whereHas('courseSection.course', fn ($query) => $query->where('status', 'published'))
-            ->with(['courseSection.course.students', 'assignments'])
+            ->with(['courseSection.course.students', 'assignments:id,course_sections_content_id,student_id'])
             ->get();
 
         $rows = [];
