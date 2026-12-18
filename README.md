@@ -28,7 +28,7 @@ For live notifications and messages, also run `php artisan reverb:start`.
 Course payments go through Stripe Checkout with Laravel Cashier. Put your Stripe **test** keys in `.env` (`STRIPE_KEY`, `STRIPE_SECRET`). Students are enrolled when Stripe's webhook arrives, so forward it locally with the [Stripe CLI](https://docs.stripe.com/stripe-cli):
 
 ```bash
-stripe listen --forward-to xlearn.test/stripe/webhook --events checkout.session.completed
+stripe listen --forward-to xlearn.test/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded
 ```
 
 It prints a `whsec_...` secret: set it as `STRIPE_WEBHOOK_SECRET`. Pay with the test card `4242 4242 4242 4242`, any future expiry and any CVC.
