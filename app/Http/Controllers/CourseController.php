@@ -89,7 +89,7 @@ class CourseController extends Controller
         // check access is still valid
         //
         $number_of_students = $course->max_students;
-        $number_of_enrolled = $course->students()->get()->count();
+        $number_of_enrolled = $course->students()->count();
 
         // TODO: create a waitlist
         if ($number_of_enrolled === $number_of_students) {
