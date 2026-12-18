@@ -7,12 +7,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "ext-zip": "*",
+        "laravel/cashier": "^16.12",
         "laravel/framework": "^12.0",
         "laravel/reverb": "^1.0",
         "laravel/socialite": "*",
         "laravel/tinker": "^2.10.1",
-        "symfony/html-sanitizer": "^8.1",
-        "ext-zip": "*"
+        "symfony/html-sanitizer": "^8.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

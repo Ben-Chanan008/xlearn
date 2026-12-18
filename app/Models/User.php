@@ -11,11 +11,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use App\Notifications\ResetPassword;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Cashier\Billable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use Billable, HasFactory, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -75,6 +76,12 @@ class User extends Authenticatable
     public function fullName(): string
     {
         return $this->first_name.' '.$this->last_name;
+    }
+
+    // Name shown on the Stripe customer (there's no name column)
+    public function stripeName(): ?string
+    {
+        return $this->fullName();
     }
 
     public function initials(): string
