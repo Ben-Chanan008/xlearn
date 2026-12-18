@@ -78,7 +78,14 @@ Set `BROADCAST_CONNECTION=reverb`, the `REVERB_*` settings, and the matching `VI
 
 Set `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` for a real SMTP provider. If mail fails, the queued notification fails on its own and shows up in `failed_jobs`; the request that triggered it is not affected.
 
-### 5. Deploy steps
+### 5. Stripe
+
+- Set the **live** `STRIPE_KEY` and `STRIPE_SECRET`, and `CASHIER_CURRENCY` if it isn't USD.
+- In the Stripe dashboard (Developers → Webhooks), add an endpoint at `https://<your-domain>/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+- Copy that endpoint's signing secret into `STRIPE_WEBHOOK_SECRET`. **Without it no student is ever enrolled after paying**: unsigned webhooks are ignored, so nobody can fake a payment.
+- Refunds are done by hand in the Stripe dashboard; remove the student from the course yourself.
+
+### 6. Deploy steps
 
 ```bash
 composer install --no-dev --optimize-autoloader
