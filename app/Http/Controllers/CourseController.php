@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\EnrollStudent;
 use App\Http\Requests\CheckoutRequest;
 use App\Http\Requests\CompleteSectionRequest;
 use App\Http\Requests\CourseRequest;
@@ -11,8 +12,6 @@ use App\Models\Course;
 use App\Models\CourseSection;
 use App\Models\CourseSectionsContent;
 use App\Notifications\AssignmentSubmitted;
-use App\Notifications\EnrollmentConfirmed;
-use App\Notifications\StudentEnrolled;
 use App\Services\CourseProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -77,7 +76,7 @@ class CourseController extends Controller
         return view('course.enroll', compact('course'));
     }
 
-    public function checkout(CheckoutRequest $request, Course $course)
+    public function checkout(CheckoutRequest $request, Course $course, EnrollStudent $enroll)
     {
         Gate::authorize('enroll', $course);
 
@@ -108,10 +107,7 @@ class CourseController extends Controller
             ]);
             // TODO: charge the user
 
-            $course->students()->syncWithoutDetaching($request->user()->id);
-
-            $request->user()->notify(new EnrollmentConfirmed($course));
-            $course->owner->notify(new StudentEnrolled($course, $request->user()));
+            $enroll->handle($request->user(), $course);
 
             return redirect()->route('my-courses')->with('success', 'Course enrolled successfully');
         } catch (\Exception $e) {
