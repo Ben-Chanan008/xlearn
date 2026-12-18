@@ -54,87 +54,32 @@
                     </div>
                 </div>
 
-                <!-- Payment Form -->
+                <!-- Payment -->
                 <div class="lg:col-span-2">
+                    @php($free = (float) $course->price <= 0)
                     <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
                         <div class="flex items-center mb-8 pb-4 border-b border-gray-50">
                             <div class="w-12 h-12 bg-tea-green rounded-2xl flex items-center justify-center text-primary mr-4">
-                                <i class="fas fa-credit-card text-xl"></i>
+                                <i class="fas {{ $free ? 'fa-gift' : 'fa-credit-card' }} text-xl"></i>
                             </div>
                             <div>
-                                <h2 class="text-2xl font-bold text-gray-800">Payment Information</h2>
-                                <p class="text-gray-500 text-sm">All transactions are secure and encrypted</p>
+                                <h2 class="text-2xl font-bold text-gray-800">{{ $free ? 'Free course' : 'Payment' }}</h2>
+                                <p class="text-gray-500 text-sm">
+                                    {{ $free ? 'No payment needed, enroll and start learning.' : 'You\'ll pay on Stripe\'s secure page and come straight back.' }}
+                                </p>
                             </div>
                         </div>
 
-                        <form action="{{ route('courses.checkout', $course) }}" method="POST" class="space-y-6">
+                        <form action="{{ route('courses.checkout', $course) }}" method="POST">
                             @csrf
 
-                            {{-- Name on Card --}}
-                            <div>
-                                <label for="name_on_card" class="block text-sm font-semibold text-gray-700 mb-2">Name on Card</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-                                        <i class="fas fa-user-circle"></i>
-                                    </span>
-                                    <input type="text" name="name_on_card" id="name_on_card" value="{{ auth()->user()->fullName() }}" required readonly
-                                           class="w-full pl-11 pr-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition duration-200 bg-gray-50 focus:bg-white"
-                                           placeholder="John Doe">
-                                </div>
-                                @error('name_on_card') <p class="text-red-500 text-sm mt-1 px-1">{{ $message }}</p> @enderror
-                            </div>
+                            <button type="submit"
+                                    class="w-full bg-primary text-white font-bold py-4 rounded-2xl hover:opacity-90 transition duration-300 shadow-lg flex items-center justify-center space-x-2 group">
+                                <span>{{ $free ? 'Enroll for free' : 'Pay $'.number_format((float) $course->price, 2).' with Stripe' }}</span>
+                                <i class="fas fa-chevron-right text-xs group-hover:translate-x-1 transition-transform"></i>
+                            </button>
 
-                            {{-- Card Number --}}
-                            <div>
-                                <label for="card_number" class="block text-sm font-semibold text-gray-700 mb-2">Card Number</label>
-                                <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-                                        <i class="fas fa-credit-card"></i>
-                                    </span>
-                                    <input type="text" name="card_number" id="card_number" value="{{ old('card_number') }}" required
-                                           class="w-full pl-11 pr-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition duration-200 bg-gray-50 focus:bg-white"
-                                           placeholder="0000 0000 0000 0000">
-                                </div>
-                                @error('card_number') <p class="text-red-500 text-sm mt-1 px-1">{{ $message }}</p> @enderror
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                {{-- Expiry Date --}}
-                                <div>
-                                    <label for="expiry_date" class="block text-sm font-semibold text-gray-700 mb-2">Expiry Date</label>
-                                    <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-                                            <i class="fas fa-calendar-alt"></i>
-                                        </span>
-                                        <input type="text" name="expiry_date" id="expiry_date" value="{{ old('expiry_date') }}" required
-                                               class="w-full pl-11 pr-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition duration-200 bg-gray-50 focus:bg-white"
-                                               placeholder="MM/YY">
-                                    </div>
-                                    @error('expiry_date') <p class="text-red-500 text-sm mt-1 px-1">{{ $message }}</p> @enderror
-                                </div>
-
-                                {{-- CVV --}}
-                                <div>
-                                    <label for="cvv" class="block text-sm font-semibold text-gray-700 mb-2">CVV</label>
-                                    <div class="relative">
-                                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
-                                            <i class="fas fa-lock"></i>
-                                        </span>
-                                        <input type="text" name="cvv" id="cvv" value="{{ old('cvv') }}" required
-                                               class="w-full pl-11 pr-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition duration-200 bg-gray-50 focus:bg-white"
-                                               placeholder="123">
-                                    </div>
-                                    @error('cvv') <p class="text-red-500 text-sm mt-1 px-1">{{ $message }}</p> @enderror
-                                </div>
-                            </div>
-
-                            <div class="pt-4">
-                                <button type="submit"
-                                        class="w-full bg-primary text-white font-bold py-4 rounded-2xl hover:opacity-90 transition duration-300 shadow-lg flex items-center justify-center space-x-2 group">
-                                    <span>Pay and Enroll Now</span>
-                                    <i class="fas fa-chevron-right text-xs group-hover:translate-x-1 transition-transform"></i>
-                                </button>
-
+                            @unless($free)
                                 <div class="mt-6 flex items-center justify-center space-x-6 text-gray-400 text-2xl">
                                     <i class="fab fa-cc-visa"></i>
                                     <i class="fab fa-cc-mastercard"></i>
@@ -144,9 +89,9 @@
 
                                 <p class="text-center text-gray-400 text-xs mt-6 flex items-center justify-center">
                                     <i class="fas fa-lock mr-2"></i>
-                                    Payments are encrypted and processed securely.
+                                    Card details go to Stripe and are never stored by xlearn.
                                 </p>
-                            </div>
+                            @endunless
                         </form>
                     </div>
                 </div>

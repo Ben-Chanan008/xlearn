@@ -3,11 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Actions\EnrollStudent;
-use App\Http\Requests\CheckoutRequest;
 use App\Http\Requests\CompleteSectionRequest;
 use App\Http\Requests\CourseRequest;
 use App\Http\Requests\ToggleContentCompletionRequest;
-use App\Models\CardDetail;
 use App\Models\Course;
 use App\Models\CourseSection;
 use App\Models\CourseSectionsContent;
@@ -17,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -76,7 +73,7 @@ class CourseController extends Controller
         return view('course.enroll', compact('course'));
     }
 
-    public function checkout(CheckoutRequest $request, Course $course, EnrollStudent $enroll)
+    public function checkout(Request $request, Course $course, EnrollStudent $enroll)
     {
         Gate::authorize('enroll', $course);
 
@@ -97,24 +94,37 @@ class CourseController extends Controller
             }
         }
 
-        try {
-            CardDetail::create([
-                'user_id' => $request->user()->id,
-                'name_on_card' => $request->name_on_card,
-                'card_number' => $request->card_number,
-                'expiry_date' => $request->expiry_date,
-                'cvv' => Hash::make($request->cvv),
-            ]);
-            // TODO: charge the user
+        $cents = (int) round((float) $course->price * 100);
 
+        // Stripe can't charge 0, so free courses enroll straight away
+        if ($cents === 0) {
             $enroll->handle($request->user(), $course);
 
             return redirect()->route('my-courses')->with('success', 'Course enrolled successfully');
+        }
+
+        try {
+            // Pay on Stripe's page; the webhook enrolls the student once it's paid
+            return $request->user()->checkoutCharge($cents, $course->name, 1, [
+                'success_url' => route('courses.paid', $course),
+                'cancel_url' => route('courses.enroll', $course),
+                'metadata' => ['course_id' => $course->id],
+            ]);
         } catch (\Exception $e) {
             Log::error("Checkout error {$e->getMessage()}");
 
             return back()->with('error', 'Something went wrong');
         }
+    }
+
+    // Stripe sends students here after paying, possibly before the webhook has enrolled them
+    public function paid(Course $course)
+    {
+        $message = Gate::allows('enrolled', $course)
+            ? 'Course enrolled successfully'
+            : 'Payment received. Your course will appear here in a moment.';
+
+        return redirect()->route('my-courses')->with('success', $message);
     }
 
     public function edit(Course $course)

@@ -46,6 +46,7 @@ Route::prefix('student')->middleware(['auth'])->group(function () {
     Route::get('my-courses', [DashboardController::class, 'myCourses'])->name('my-courses');
     Route::get('courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll')->can('enroll', 'course');
     Route::post('courses/{course}/checkout', [CourseController::class, 'checkout'])->name('courses.checkout');
+    Route::get('courses/{course}/paid', [CourseController::class, 'paid'])->name('courses.paid');
     Route::get('courses/{course}/grades', [CourseController::class, 'showGrades'])->name('course.grades');
     Route::get('courses/{course}/messages', [MessageController::class, 'showMessages'])->name('course.messages')->can('enrolled', 'course');
     Route::post('courses/{course}/review', [InstructorReviewController::class, 'store'])->name('course.review')->can('enrolled', 'course');
