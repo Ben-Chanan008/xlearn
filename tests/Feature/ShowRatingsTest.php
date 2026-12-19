@@ -34,7 +34,7 @@ class ShowRatingsTest extends TestCase
 
     private function wait(User $student, Course $course, string $content, int $hoursAgo): void
     {
-        Message::create([
+        Message::forceCreate([
             'sender_id' => $student->id,
             'receiver_id' => $course->instructor_id,
             'course_id' => $course->id,

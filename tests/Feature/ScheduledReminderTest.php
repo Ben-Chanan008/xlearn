@@ -36,7 +36,7 @@ class ScheduledReminderTest extends TestCase
 
     private function waiting(int $hours): Message
     {
-        return Message::create([
+        return Message::forceCreate([
             'sender_id' => $this->student->id,
             'receiver_id' => $this->course->instructor_id,
             'course_id' => $this->course->id,

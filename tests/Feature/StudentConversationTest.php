@@ -29,7 +29,7 @@ class StudentConversationTest extends TestCase
 
     private function message(User $from, User $to, string $content, array $extra = []): Message
     {
-        return Message::create(['sender_id' => $from->id, 'receiver_id' => $to->id, 'course_id' => $this->course->id, 'content' => $content, ...$extra]);
+        return Message::forceCreate(['sender_id' => $from->id, 'receiver_id' => $to->id, 'course_id' => $this->course->id, 'content' => $content, ...$extra]);
     }
 
     private function openPage()

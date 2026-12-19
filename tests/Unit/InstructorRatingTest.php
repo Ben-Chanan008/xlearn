@@ -37,7 +37,7 @@ class InstructorRatingTest extends TestCase
     {
         $sentAt = now()->subMinutes((int) ($hoursAgo * 60));
 
-        return Message::create([
+        return Message::forceCreate([
             'sender_id' => $this->student->id,
             'receiver_id' => $this->course->instructor_id,
             'course_id' => $this->course->id,

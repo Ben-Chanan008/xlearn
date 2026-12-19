@@ -13,6 +13,16 @@ class CourseSectionsContent extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $fillable = [
+        'course_section_id',
+        'content_name',
+        'content_information',
+        'files',
+        'content_type',
+        'content_mode',
+        'due_at',
+    ];
+
     protected function casts(): array
     {
         return [
