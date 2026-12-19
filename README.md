@@ -97,3 +97,11 @@ php artisan queue:restart
 ```
 
 `npm run build` is required on every deploy. Tailwind only generates the classes it finds at build time, so a stale build is missing the styles of anything changed since.
+
+### 7. Admins
+
+Nobody can sign up as an admin. Register the account normally, then promote it on the server:
+
+```bash
+php artisan app:make-admin someone@example.com
+```
