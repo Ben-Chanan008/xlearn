@@ -53,6 +53,20 @@ class CourseController extends Controller
         return back()->with('error', 'Something went wrong');
     }
 
+    // Published courses for anyone, signed in or not
+    public function catalog(Request $request)
+    {
+        $courses = Course::published()
+            ->when($request->query('search'), fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
+            ->with('owner')
+            ->withCount('students')
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('course.index', compact('courses'));
+    }
+
     public function create()
     {
         $course_code = $this->generateCode('XLEARN');

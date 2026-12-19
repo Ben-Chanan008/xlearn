@@ -35,7 +35,8 @@ class InstructorProfileController extends Controller
         ];
 
         // Same check as UpdateInstructorProfileRequest::authorize(), for showing the edit controls
-        $canEdit = $request->user()->is($user);
+
+        $canEdit = $request->user()?->is($user) ?? false;
 
         return view('instructor.profile', compact('user', 'courses', 'starCounts', 'reviews', 'stats', 'canEdit'));
     }

@@ -3,7 +3,6 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordResetController;
-use App\Http\Controllers\CourseCatalogController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseSectionController;
 use App\Http\Controllers\DashboardController;
@@ -18,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 // Guests can browse; signing in is only needed to enroll
-Route::get('courses', CourseCatalogController::class)->name('courses.index');
+Route::get('courses', [CourseController::class, 'catalog'])->name('courses.index');
 
 Route::view('sign-in', 'login')->name('login')->middleware('guest');
 Route::post('login', [AuthController::class, 'login'])->name('login.post')->middleware('guest');
@@ -35,7 +34,7 @@ Route::post('send-message', [MessageController::class, '__invoke'])->name('send-
 
 // Students and instructors both open profiles, so these sit outside the student/instructor prefixes
 Route::middleware('auth')->group(function () {
-    Route::get('instructors/{user}/profile', [InstructorProfileController::class, 'show'])->name('instructors.show');
+    Route::get('instructors/{user}/profile', [InstructorProfileController::class, 'show'])->name('instructors.show')->withoutMiddleware('auth');
     Route::put('instructors/{user}/update-profile', [InstructorProfileController::class, 'update'])->name('instructors.update');
     Route::delete('delete-profile/{user}', [InstructorProfileController::class, 'deleteProfile'])->name('instructors.delete');
 
