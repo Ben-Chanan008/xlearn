@@ -29,7 +29,7 @@ class StudentConversationTest extends TestCase
 
     private function message(User $from, User $to, string $content, array $extra = []): Message
     {
-        return Message::create(['sender_id' => $from->id, 'receiver_id' => $to->id, 'course_id' => $this->course->id, 'content' => $content, ...$extra]);
+        return Message::forceCreate(['sender_id' => $from->id, 'receiver_id' => $to->id, 'course_id' => $this->course->id, 'content' => $content, ...$extra]);
     }
 
     private function openPage()
@@ -45,11 +45,11 @@ class StudentConversationTest extends TestCase
         $this->openPage()->assertOk()->assertSeeInOrder(['Welcome to the course', 'Thanks, I have a question']);
     }
 
-    public function test_it_shows_inactive_messages(): void
+    public function test_it_hides_inactive_messages(): void
     {
         $this->message($this->course->owner, $this->student, 'An old announcement', ['status' => 'inactive']);
 
-        $this->openPage()->assertOk()->assertSee('An old announcement');
+        $this->openPage()->assertOk()->assertDontSee('An old announcement');
     }
 
     public function test_it_does_not_show_another_students_messages(): void

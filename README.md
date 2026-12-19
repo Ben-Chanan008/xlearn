@@ -1,59 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# xlearn
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+An online learning platform built with Laravel. Instructors publish courses with lessons and assignments; students enroll, work through the content, submit assignments and get graded. Notifications arrive in a live bell (Reverb) and by email.
 
-## About Laravel
+## Local development
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+composer dev
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+`composer dev` runs the server, a queue listener and Vite together. With Laravel Herd, the app is served at `http://xlearn.test` instead, and only the queue and Vite need to run:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```bash
+php artisan queue:listen --tries=1
+npm run dev
+```
 
-## Learning Laravel
+For live notifications and messages, also run `php artisan reverb:start`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Payments (Stripe)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Course payments go through Stripe Checkout with Laravel Cashier. Put your Stripe **test** keys in `.env` (`STRIPE_KEY`, `STRIPE_SECRET`). Students are enrolled when Stripe's webhook arrives, so forward it locally with the [Stripe CLI](https://docs.stripe.com/stripe-cli):
 
-## Laravel Sponsors
+```bash
+stripe listen --forward-to xlearn.test/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+It prints a `whsec_...` secret: set it as `STRIPE_WEBHOOK_SECRET`. Pay with the test card `4242 4242 4242 4242`, any future expiry and any CVC.
 
-### Premium Partners
+Run the tests with `php artisan test`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Production checklist
 
-## Contributing
+Notifications, emails, live updates and scheduled jobs all depend on background processes. Without them the site loads fine, but nothing is sent.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Queue worker
 
-## Code of Conduct
+Every notification is queued. Keep a worker running under Supervisor (or your host's equivalent):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```ini
+[program:xlearn-queue]
+command=php /path/to/xlearn/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+autostart=true
+autorestart=true
+stopwaitsecs=3600
+```
 
-## Security Vulnerabilities
+Restart it after every deploy so it picks up new code: `php artisan queue:restart`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 2. Scheduler
 
-## License
+Reply reminders, inactive-conversation checks, assignment due reminders, rating recalculation, missed-assignment grading and pruning run on the schedule in `bootstrap/app.php`. Add one cron entry:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```cron
+* * * * * cd /path/to/xlearn && php artisan schedule:run >> /dev/null 2>&1
+```
+
+### 3. Reverb
+
+The notification bell and messaging update live over Reverb. Run it under Supervisor:
+
+```ini
+[program:xlearn-reverb]
+command=php /path/to/xlearn/artisan reverb:start
+autostart=true
+autorestart=true
+```
+
+Set `BROADCAST_CONNECTION=reverb`, the `REVERB_*` settings, and the matching `VITE_REVERB_*` settings to the production host, port and scheme. The `VITE_` values are baked into the JavaScript, so rebuild the assets after changing them.
+
+### 4. Mail
+
+Set `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` and `MAIL_FROM_NAME` for a real SMTP provider. If mail fails, the queued notification fails on its own and shows up in `failed_jobs`; the request that triggered it is not affected.
+
+### 5. Stripe
+
+- Set the **live** `STRIPE_KEY` and `STRIPE_SECRET`, and `CASHIER_CURRENCY` if it isn't USD.
+- In the Stripe dashboard (Developers → Webhooks), add an endpoint at `https://<your-domain>/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+- Copy that endpoint's signing secret into `STRIPE_WEBHOOK_SECRET`. **Without it no student is ever enrolled after paying**: unsigned webhooks are ignored, so nobody can fake a payment.
+- Refunds are done by hand in the Stripe dashboard; remove the student from the course yourself.
+
+### 6. Deploy steps
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan storage:link
+php artisan optimize
+php artisan queue:restart
+```
+
+`npm run build` is required on every deploy. Tailwind only generates the classes it finds at build time, so a stale build is missing the styles of anything changed since.
+
+### 7. Admins
+
+Nobody can sign up as an admin. Register the account normally, then promote it on the server:
+
+```bash
+php artisan app:make-admin someone@example.com
+```

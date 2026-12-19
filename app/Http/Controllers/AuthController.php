@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -14,16 +16,16 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ]);
 
         $remember = $request->remember === 'on';
 
-        if(Auth::attempt($credentials, $remember)) {
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
-        };
+            return redirect()->intended("{$request->user()->role}/dashboard");
+        }
 
         return back()->withErrors(['email' => 'Credentials do not match our records!']);
     }
@@ -50,13 +52,18 @@ class AuthController extends Controller
             'address' => 'required',
             'province' => 'required',
             'phone' => 'required',
-            'role' => 'required'
+            // Admins are never made from the sign-up form
+            'role' => ['required', Rule::in(['student', 'instructor'])],
         ]);
 
-        $user = User::create($information);
+        // role isn't fillable, so it's set here on purpose
+        $user = User::make(Arr::except($information, 'role'))
+            ->forceFill(['role' => $information['role']]);
+        $user->save();
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Registration Success!');
+        // Back to what they were doing, e.g. enrolling in a course
+        return redirect()->intended(route('dashboard'))->with('success', 'Registration Success!');
     }
 }

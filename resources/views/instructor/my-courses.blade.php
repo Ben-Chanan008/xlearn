@@ -35,17 +35,20 @@
                                     </div>
                                 </div>
 
-                                <div class="mt-6 md:mt-0 md:ml-6 space-x-3 shrink-0">
-                                    <a href="{{ route('courses.edit', $course) }}" class="inline-flex items-center justify-center px-6 py-3 bg-primary text-white font-bold rounded-2xl hover:opacity-90 transition duration-300">
-                                        <i class="fas mr-2 fa-pencil"></i> Edit
-                                    </a>
-                                    <form action="{{ route('courses.destroy', $course) }}" class="inline-block" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="inline-flex hover:cursor-pointer items-center justify-center px-6 py-3 bg-gray-200 text-red-700 font-bold rounded-2xl hover:opacity-90 transition duration-300">
-                                            <i class="fas mr-2 fa-times"></i> Close Course
-                                        </button>
-                                    </form>
+                                <div class="mt-6 md:mt-0 md:ml-6 grid grid-rows-2 gap-3">
+                                    <div>
+                                        <a href="{{ route('courses.edit', $course) }}" class="inline-flex items-center justify-center px-6 py-3 bg-primary text-white font-bold rounded-2xl hover:opacity-90 transition duration-300">
+                                            <i class="fas mr-2 fa-pencil"></i> Edit
+                                        </a>
+                                        <form action="{{ route('courses.destroy', $course) }}" class="inline-block" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex hover:cursor-pointer items-center justify-center px-6 py-3 bg-gray-200 text-red-700 font-bold rounded-2xl hover:opacity-90 transition duration-300">
+                                                <i class="fas mr-2 fa-times"></i> Close Course
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <a href="{{ route('instructor.courses.manage', $course->id) }}" class="text-sm bg-primary w-75 text-white rounded-lg text-center self-center p-3 font-bold"> <i class="fas fa-user-group mx-2"></i>Manage Students</a>
                                 </div>
                             </div>
                         </div>

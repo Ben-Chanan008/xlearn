@@ -17,11 +17,11 @@ class CoursePolicy
     }
 
     /**
-     * Anyone can view a published course; an unfinished one only its instructor
+     * Anyone can view a published course, guests too; an unfinished one only its instructor
      */
-    public function view(User $user, Course $course): bool
+    public function view(?User $user, Course $course): bool
     {
-        return $course->status === 'published' || $this->manage($user, $course);
+        return $course->status === 'published' || ($user && $this->manage($user, $course));
     }
 
     /**
@@ -29,7 +29,6 @@ class CoursePolicy
      */
     public function create(User $user): bool
     {
-//        dd($user->role === 'instructor');
         return $user->role === 'instructor' || $user->role === 'admin';
     }
 

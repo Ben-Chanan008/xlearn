@@ -15,6 +15,7 @@ class Message extends Model
         'content',
         'awaits_reply',
         'replied_at',
+        'reminded_at',
     ];
 
     protected function casts(): array
@@ -22,7 +23,15 @@ class Message extends Model
         return [
             'awaits_reply' => 'boolean',
             'replied_at' => 'datetime',
+            'reminded_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('active', function (Builder $query) {
+            $query->where('status', 'active');
+        });
     }
 
     public function sender()

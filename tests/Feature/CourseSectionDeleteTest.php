@@ -39,8 +39,8 @@ class CourseSectionDeleteTest extends TestCase
             ->assertOk()->assertJsonPath('message', 'Section deleted successfully');
 
         $this->assertSoftDeleted($two);
-        // The section's content stays, hidden along with it
-        $this->assertNotSoftDeleted($item);
+        // Its content is soft deleted with it, so nothing is lost
+        $this->assertSoftDeleted($item);
         $this->assertSame(
             ['One' => 1, 'Three' => 2, 'Four' => 3],
             $this->course->courseSections()->pluck('position', 'section_name')->all()

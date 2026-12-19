@@ -1,7 +1,10 @@
 <?php
 
 use App\Jobs\CheckInactiveMessages;
+use App\Jobs\GradeMissedAssignments;
 use App\Jobs\RecalculateInstructorRatings;
+use App\Jobs\SendAssignmentDueReminders;
+use App\Jobs\SendReplyReminders;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -28,6 +31,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ->when(fn () => date('W') % 3 === 1); // Run every 3 weeks
 
         $schedule->job(new RecalculateInstructorRatings())->hourly();
+
+        $schedule->job(new SendReplyReminders())->hourly();
+        $schedule->job(new SendAssignmentDueReminders())->dailyAt('09:00');
+        $schedule->job(new GradeMissedAssignments())->hourly();
+
+        $schedule->command('model:prune')->daily();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

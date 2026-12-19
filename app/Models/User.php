@@ -9,12 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Notifications\ResetPassword;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Cashier\Billable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use Billable, HasFactory, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -65,14 +67,26 @@ class User extends Authenticatable
         ];
     }
 
+    // Use the queued, themed reset email instead of Laravel's default
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPassword($token));
+    }
+
     public function fullName(): string
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $this->first_name.' '.$this->last_name;
+    }
+
+    // Name shown on the Stripe customer (there's no name column)
+    public function stripeName(): ?string
+    {
+        return $this->fullName();
     }
 
     public function initials(): string
     {
-        return strtoupper($this->first_name[0] . $this->last_name[0]);
+        return strtoupper($this->first_name[0].$this->last_name[0]);
     }
 
     /**
@@ -80,7 +94,7 @@ class User extends Authenticatable
      */
     public function avatarUrl(): ?string
     {
-        return $this->avatar ? asset('storage/' . $this->avatar) : null;
+        return $this->avatar ? asset('storage/'.$this->avatar) : null;
     }
 
     /**
@@ -88,7 +102,7 @@ class User extends Authenticatable
      */
     public function shortName(): string
     {
-        return $this->first_name . ' ' . strtoupper($this->last_name[0]) . '.';
+        return $this->first_name.' '.strtoupper($this->last_name[0]).'.';
     }
 
     // Soft-deleting a user soft-deletes their profile and courses too
@@ -132,7 +146,17 @@ class User extends Authenticatable
     public function studentCourses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'student_course', 'student_id', 'course_id')
+            ->using(StudentCourse::class)
             ->withPivot('course_progress', 'completed_at', 'accessed_at')
+            ->withTimestamps();
+    }
+
+    /**
+     * Content items this student has marked done or submitted
+     */
+    public function completedContents(): BelongsToMany
+    {
+        return $this->belongsToMany(CourseSectionsContent::class, 'content_completions', 'student_id', 'course_sections_content_id')
             ->withTimestamps();
     }
 
@@ -155,6 +179,11 @@ class User extends Authenticatable
             $this->response_score >= 3 => 'Usually replies within a day',
             default => 'Replies can be slow',
         };
+    }
+
+    public function assignmentSubmissions(): HasMany
+    {
+        return $this->hasMany(AssignmentSubmission::class, 'student_id');
     }
 
     public function isInstructor(): bool

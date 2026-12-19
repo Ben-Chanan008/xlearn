@@ -13,8 +13,8 @@ class InstructorProfileController extends Controller
 {
     public function show(Request $request, User $user)
     {
-        // Only instructors have a profile page
-        Gate::allowIf($user->isInstructor());
+        // Only instructors have a profile page; 404 so it doesn't reveal the account exists
+        abort_unless($user->isInstructor(), 404);
 
         $user->load('instructorProfile');
 
@@ -35,7 +35,8 @@ class InstructorProfileController extends Controller
         ];
 
         // Same check as UpdateInstructorProfileRequest::authorize(), for showing the edit controls
-        $canEdit = $request->user()->is($user);
+
+        $canEdit = $request->user()?->is($user) ?? false;
 
         return view('instructor.profile', compact('user', 'courses', 'starCounts', 'reviews', 'stats', 'canEdit'));
     }

@@ -32,7 +32,7 @@
 
         {{-- Rating and replies --}}
         @php($me = auth()->user())
-        <div class="mb-10 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div class="mb-10 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
             <div class="rounded-3xl bg-primary p-6 text-white shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-golden">Your rating</p>
                 <p class="mt-2 text-4xl font-extrabold">
@@ -54,27 +54,52 @@
                 </dl>
             </div>
 
-            <div class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
-                <h2 class="text-lg font-extrabold text-gray-900">Waiting over 24 hours</h2>
-                <p class="mt-1 text-sm text-gray-500">These students are still waiting on a reply, and it's lowering your rating.</p>
+            {{-- Oldest first; the first few show, the rest open with "Show more" --}}
+            @php($shown = 3)
+            <div class="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm" x-data="{ all: false }">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-lg font-extrabold text-gray-900">Waiting over 24 hours</h2>
+                    @if($overdueMessages->isNotEmpty())
+                        <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">{{ $overdueMessages->count() }}</span>
+                    @endif
+                </div>
+                <p class="mt-1 text-sm text-gray-500">
+                    {{ $overdueMessages->isNotEmpty() ? "These students are still waiting on a reply, and it's lowering your rating." : 'Students who wait over a day for a reply show up here.' }}
+                </p>
 
-                <ul class="mt-4 divide-y divide-gray-100" data-overdue-list>
+                <ul class="mt-4 space-y-2" data-overdue-list>
                     @forelse($overdueMessages as $waiting)
-                        @if($loop->iteration == 1)
-                            <li class="flex items-center justify-between gap-4 py-3 bg-tea-green px-4 rounded-xl shadow-lg">
-                                <div class="min-w-0">
-                                    <p class="font-bold text-gray-900">{{ $waiting->sender->fullName() }} <span class="text-xs font-bold text-gray-500">Course {{ $waiting->course->course_code }}</span></p>
-                                    <p class="truncate text-sm text-gray-500"><span class="text-golden font-bold">Course:</span> {{ $waiting->course->name }}</p>
+                        {{-- Over two days is red, otherwise amber --}}
+                        @php($late = $waiting->created_at->lte(now()->subDays(2)))
+                        <li @if($loop->iteration > $shown) x-show="all" x-transition.opacity.duration.200ms style="display: none;" @endif>
+                            <a href="{{ route('instructor.courses.students', [$waiting->course, 'student' => $waiting->sender->id]) }}"
+                               class="group flex items-center gap-3 rounded-2xl border border-gray-100 p-3 transition hover:border-primary/30 hover:bg-tea-green/40">
+                                <x-avatar :user="$waiting->sender" size="sm" />
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate font-bold text-gray-900">{{ $waiting->sender->fullName() }}</p>
+                                    <p class="truncate text-sm text-gray-500">{{ $waiting->course->name }} <span class="text-xs font-bold text-gray-400">· {{ $waiting->course->course_code }}</span></p>
                                 </div>
-                                <a href="{{ route('instructor.courses.students', $waiting->course) }}" class="shrink-0 text-sm font-bold text-primary hover:opacity-75">
-                                    Waiting {{ $waiting->created_at->diffForHumans(null, true) }} <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                                </a>
-                            </li>
-                        @endif
+                                <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold {{ $late ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800' }}">
+                                    <i class="fas fa-clock mr-1"></i>{{ $waiting->created_at->diffForHumans(null, true) }}
+                                </span>
+                                <span class="hidden shrink-0 text-sm font-bold text-primary sm:inline">
+                                    Reply <i class="fas fa-arrow-right ml-1 text-xs transition-transform group-hover:translate-x-1"></i>
+                                </span>
+                            </a>
+                        </li>
                     @empty
-                        <li class="py-6 text-center text-sm text-gray-400">Nobody is waiting. Nice work.</li>
+                        <li class="rounded-2xl bg-tea-green/40 py-6 text-center text-sm font-semibold text-primary">
+                            <i class="fas fa-circle-check mr-1"></i> Nobody is waiting. Nice work.
+                        </li>
                     @endforelse
                 </ul>
+
+                @if($overdueMessages->count() > $shown)
+                    <button type="button" @click="all = !all" class="mt-3 w-full rounded-2xl py-2 text-sm font-bold text-primary hover:bg-gray-50">
+                        <span x-show="!all">Show {{ $overdueMessages->count() - $shown }} more <i class="fas fa-chevron-down ml-1 text-xs"></i></span>
+                        <span x-show="all" style="display: none;">Show fewer <i class="fas fa-chevron-up ml-1 text-xs"></i></span>
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -117,7 +142,7 @@
             <div data-search-results>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
                 @forelse($courses as $course)
-                    <a href="{{ route('courses.show', $course->slug) }}" class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition duration-300 flex flex-col group">
+                    <a href="{{ route('instructor.courses.manage', $course->id) }}" class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition duration-300 flex flex-col group">
                         <div class="p-8 grow">
                             <div class="flex items-start justify-between mb-6">
                                 <div class="w-20 flex items-center justify-center text-2xl group-hover:scale-110 transition duration-300">

@@ -8,8 +8,11 @@ use App\Http\Requests\UpdateCourseSectionRequest;
 use App\Jobs\VerifyCourseCanBePublished;
 use App\Models\Course;
 use App\Models\CourseSection;
+use App\Notifications\NewCourseContent;
+use App\Services\CourseProgress;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 class CourseSectionController extends Controller
@@ -26,7 +29,7 @@ class CourseSectionController extends Controller
         $storedPaths = [];
 
         try {
-            DB::transaction(function () use ($validated, $course, &$storedPaths) {
+            $section = DB::transaction(function () use ($validated, $course, &$storedPaths) {
                 // New sections go at the end of the course
                 $section = $course->courseSections()->create([
                     'section_name' => $validated['section_name'],
@@ -40,7 +43,16 @@ class CourseSectionController extends Controller
 
                     $section->sectionContents()->create($this->contentAttributes($content, $files));
                 }
+
+                return $section;
             });
+
+            // More items in the course lowers everyone's percentage
+            CourseProgress::recalculateAll($course);
+
+            // Only students of a live course; drafts aren't visible to them (question 6)
+            if (! $course->isDraft())
+                Notification::send($course->students, new NewCourseContent($section));
 
             // Shown by the success banner on the page the browser goes to next
             session()->flash('success', 'Section created successfully');
@@ -115,6 +127,9 @@ class CourseSectionController extends Controller
 
             Storage::disk('public')->delete($removedPaths);
 
+            // Items may have been added or removed
+            CourseProgress::recalculateAll($course);
+
             session()->flash('success', 'Section updated successfully');
 
             return response()->json([
@@ -161,6 +176,8 @@ class CourseSectionController extends Controller
 
             VerifyCourseCanBePublished::dispatch($course);
 
+            // Its items no longer count
+            CourseProgress::recalculateAll($course);
 
             return response()->json(['message' => 'Section deleted successfully']);
         } catch (\Exception $e) {

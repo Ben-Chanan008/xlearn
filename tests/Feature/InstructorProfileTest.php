@@ -59,10 +59,14 @@ class InstructorProfileTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_guests_are_sent_to_sign_in(): void
+    public function test_guests_can_view_a_profile_without_edit_controls(): void
     {
-        $this->get(route('instructors.show', User::factory()->instructor()->create()))
-            ->assertRedirect(route('login'));
+        $instructor = User::factory()->instructor()->create(['first_name' => 'Grace']);
+
+        $this->get(route('instructors.show', $instructor))
+            ->assertOk()
+            ->assertSee('Grace')
+            ->assertDontSee('Edit profile');
     }
 
     public function test_the_owner_sees_the_edit_controls(): void
