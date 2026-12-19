@@ -49,7 +49,7 @@ class CheckoutTest extends TestCase
 
         $session = $this->stripe->sessionParams();
         $this->assertEquals(4999, $session['line_items'][0]['price_data']['unit_amount_decimal']);
-        $this->assertSame('usd', $session['line_items'][0]['price_data']['currency']);
+        $this->assertSame(config('cashier.currency'), $session['line_items'][0]['price_data']['currency']);
         $this->assertSame($course->name, $session['line_items'][0]['price_data']['product_data']['name']);
         $this->assertEquals($course->id, $session['metadata']['course_id']);
         $this->assertSame(route('courses.paid', $course), $session['success_url']);

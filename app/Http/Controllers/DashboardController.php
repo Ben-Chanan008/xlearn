@@ -22,6 +22,7 @@ class DashboardController extends Controller
         $courses = Course::published()
             ->when($request->query('search'), fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
             ->with('owner')
+            ->withCount('students')
             ->latest()
             ->paginate(15)
             ->withQueryString();

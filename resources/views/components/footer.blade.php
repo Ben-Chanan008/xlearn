@@ -4,6 +4,7 @@
         <h2 class="text-2xl font-bold mb-3">Quick Links</h2>
         <ul class="space-y-1 md:ml-3">
             <li><a href="{{ route('home') }}">Home</a></li>
+            <li><a href="{{ route('courses.index') }}">Courses</a></li>
             @guest
                 <li><a href="{{ route('login') }}">Sign In</a></li>
             @endguest

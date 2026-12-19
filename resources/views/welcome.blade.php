@@ -106,7 +106,7 @@
                     <p class="text-sm font-bold uppercase tracking-widest text-golden">Courses</p>
                     <h2 class="mt-2 text-4xl font-extrabold text-primary">Start learning today</h2>
                 </div>
-                <a href="{{ route('dashboard') }}" class="group font-bold text-primary hover:underline">See all courses <i class="fas fa-arrow-right-long ml-1 transition-transform duration-300 group-hover:translate-x-1"></i></a>
+                <a href="{{ route('courses.index') }}" class="group font-bold text-primary hover:underline">See all courses <i class="fas fa-arrow-right-long ml-1 transition-transform duration-300 group-hover:translate-x-1"></i></a>
             </div>
 
             <div class="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">

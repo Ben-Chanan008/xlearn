@@ -9,6 +9,8 @@
             <li><a href="{{ route('home') }}" class="text-xl">Home</a></li>
             @auth
                 <li><a href="{{ route('dashboard') }}" class="text-xl">Dashboard</a></li>
+            @else
+                <li><a href="{{ route('courses.index') }}" class="text-xl">Courses</a></li>
             @endauth
         </ul>
 

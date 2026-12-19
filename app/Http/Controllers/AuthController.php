@@ -57,6 +57,7 @@ class AuthController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard')->with('success', 'Registration Success!');
+        // Back to what they were doing, e.g. enrolling in a course
+        return redirect()->intended(route('dashboard'))->with('success', 'Registration Success!');
     }
 }

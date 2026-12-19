@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\CourseCatalogController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseSectionController;
 use App\Http\Controllers\DashboardController;
@@ -15,6 +16,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+// Guests can browse; signing in is only needed to enroll
+Route::get('courses', CourseCatalogController::class)->name('courses.index');
 
 Route::view('sign-in', 'login')->name('login')->middleware('guest');
 Route::post('login', [AuthController::class, 'login'])->name('login.post')->middleware('guest');
@@ -41,7 +45,7 @@ Route::middleware('auth')->group(function () {
 
 Route::prefix('student')->middleware(['auth'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('role-redirect');
-    Route::get('courses/{course:slug}', [DashboardController::class, 'show'])->name('courses.show')->can('view', 'course');
+    Route::get('courses/{course:slug}', [DashboardController::class, 'show'])->name('courses.show')->can('view', 'course')->withoutMiddleware('auth');
     Route::get('courses/{course:slug}/learn', [DashboardController::class, 'learn'])->name('courses.learn');
     Route::get('my-courses', [DashboardController::class, 'myCourses'])->name('my-courses');
     Route::get('courses/{course}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll')->can('enroll', 'course');

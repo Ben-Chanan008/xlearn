@@ -3,7 +3,11 @@
         <!-- Breadcrumbs -->
         <nav class="flex mb-8 text-sm font-medium text-gray-500" aria-label="Breadcrumb">
             <ol class="flex items-center space-x-2">
-                <li><a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">Dashboard</a></li>
+                @auth
+                    <li><a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">Dashboard</a></li>
+                @else
+                    <li><a href="{{ route('courses.index') }}" class="hover:text-primary transition-colors">Courses</a></li>
+                @endauth
                 <li class="flex items-center space-x-2">
                     <i class="fas fa-chevron-right text-[10px]"></i>
                     <span class="text-gray-900">Course Details</span>
@@ -151,8 +155,9 @@
                                 <div class="space-y-4">
                                         <div class="space-y-4 @if($course->owner->is(Auth::user())) hidden @endif">
                                             @cannot('enrolled', $course)
+                                            {{-- Guests are sent to sign in, then come back to enroll --}}
                                             <a href="{{ route('courses.enroll', $course) }}" class="w-full block text-center bg-primary hover:bg-primary/90 text-white font-black py-5 rounded-2xl shadow-lg shadow-primary/30 transition-all active:scale-95 text-lg">
-                                                Enroll in Course
+                                                @auth Enroll in Course @else Sign in to Enroll @endauth
                                             </a>    
                                             @else   
                                                 <a href="{{ route('courses.learn', $course->slug) }}" class="w-full block text-center bg-primary hover:bg-primary/90 text-white font-black py-5 rounded-2xl shadow-lg shadow-primary/30 transition-all active:scale-95 text-lg">
