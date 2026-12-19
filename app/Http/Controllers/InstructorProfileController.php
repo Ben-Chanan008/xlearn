@@ -13,8 +13,8 @@ class InstructorProfileController extends Controller
 {
     public function show(Request $request, User $user)
     {
-        // Only instructors have a profile page
-        Gate::allowIf($user->isInstructor());
+        // Only instructors have a profile page; 404 so it doesn't reveal the account exists
+        abort_unless($user->isInstructor(), 404);
 
         $user->load('instructorProfile');
 
