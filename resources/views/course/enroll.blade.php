@@ -20,7 +20,7 @@
                 <div class="lg:col-span-1">
                     <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden sticky top-8">
                         @if($course->thumbnail)
-                            <img src="{{ asset('storage/' . $course->thumbnail) }}" alt="{{ $course->name }}" class="w-full h-48 object-cover">
+                            <img src="{{ $course->thumbnailUrl() }}" alt="{{ $course->name }}" class="w-full h-48 object-cover">
                         @else
                             <div class="w-full h-48 bg-gray-100 flex items-center justify-center">
                                 <i class="fas fa-book text-gray-300 text-5xl"></i>

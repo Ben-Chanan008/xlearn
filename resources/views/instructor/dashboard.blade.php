@@ -147,7 +147,7 @@
                             <div class="flex items-start justify-between mb-6">
                                 <div class="w-20 flex items-center justify-center text-2xl group-hover:scale-110 transition duration-300">
                                     <img
-                                        src="{{$course->thumbnail ? asset('storage/'. $course->thumbnail) : asset('images/logo.png')}}"
+                                        src="{{$course->thumbnailUrl() ?? asset('images/logo.png')}}"
                                         alt="{{$course->slug}}"
                                         class="rounded-lg"
                                     >

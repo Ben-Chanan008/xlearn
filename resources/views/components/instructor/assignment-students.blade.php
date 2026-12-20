@@ -97,7 +97,7 @@
                     submissions.filter(sub => sub.assignment_file).forEach((sub, index) => {
                         const fileName = sub.assignment_file.split('/').pop();
                         // Encode each folder so characters like # or ? can't cut the URL short
-                        const fileUrl = '/storage/' + sub.assignment_file.split('/').map(encodeURIComponent).join('/');
+                        const fileUrl = @js(Storage::disk('public')->url('')) + sub.assignment_file.split('/').map(encodeURIComponent).join('/');
 
                         const fileDiv = document.createElement('div');
                         fileDiv.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-2xl border border-gray-100 group/file hover:bg-white hover:shadow-sm transition-all';

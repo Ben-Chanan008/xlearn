@@ -91,7 +91,7 @@
                     <div class="relative group rounded-3xl overflow-hidden shadow-2xl aspect-video bg-gray-100">
                         <img
                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                            src="{{ $course->thumbnail ? asset('storage/' . $course->thumbnail) : 'https://placeholder.co/800x400' }}"
+                            src="{{ $course->thumbnailUrl() ?? 'https://placeholder.co/800x400' }}"
                             alt="{{ $course->name }}"
                         >
                         <div class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent"></div>

@@ -18,7 +18,7 @@
                             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row items-center group hover:shadow-md transition duration-300">
                                 <div class="flex grow text-center md:text-left items-center gap-8">
                                     <div class="h-full">
-                                        <img src="{{ asset('storage/' . $course->thumbnail)  }}" alt="" class="rounded-2xl w-50 h-full" />
+                                        <img src="{{ $course->thumbnailUrl() ?? asset('images/logo.png') }}" alt="" class="rounded-2xl w-50 h-full" />
                                     </div>
                                     <div>
                                         <h3 class="text-xl font-bold text-gray-800 mb-1">{{ $course->name }}</h3>

@@ -7,7 +7,7 @@
         max_students: '{{ old('max_students', $course->max_students) }}',
         discount: '{{ old('discount_code', $course->discount_code ?? 0) }}',
         thumbnail: null,
-        previewUrl: '{{ $course->thumbnail ? asset('storage/' . $course->thumbnail) : null }}',
+        previewUrl: '{{ $course->thumbnailUrl() }}',
         handleFile(e) {
             const file = e.target.files[0];
             if (file) {

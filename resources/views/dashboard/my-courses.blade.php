@@ -14,7 +14,7 @@
                     @foreach($enrolledCourses as $course)
                         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row items-center group hover:shadow-md transition duration-300">
                             <div class="w-20 h-20 {{ $course['color'] }} rounded-2xl flex items-center justify-center text-3xl mb-4 md:mb-0 md:mr-6 shrink-0 group-hover:scale-105 transition duration-300">
-                                <img class="rounded-2xl" src="{{ $course->thumbnail ? asset('storage/'. $course->thumbnail) : asset('images/logo.png') }}" />
+                                <img class="rounded-2xl" src="{{ $course->thumbnailUrl() ?? asset('images/logo.png') }}" />
                             </div>
 
                             <div class="grow text-center md:text-left">
