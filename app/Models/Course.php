@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use App\Notifications\CourseRemoved;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 class Course extends Model
 {
@@ -60,6 +61,14 @@ class Course extends Model
     public function isDraft(): bool
     {
         return $this->status !== 'published';
+    }
+
+    /**
+     * Public URL of the thumbnail, or null so views fall back to their own placeholder
+     */
+    public function thumbnailUrl(): ?string
+    {
+        return $this->thumbnail ? Storage::disk('public')->url($this->thumbnail) : null;
     }
 
     // Soft-deleting a course soft-deletes its sections too

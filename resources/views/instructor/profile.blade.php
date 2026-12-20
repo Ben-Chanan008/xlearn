@@ -58,6 +58,9 @@
                     // Shown straight away; it's only uploaded when the instructor saves
                     this.photoFile = file;
                     this.photoPreview = URL.createObjectURL(file);
+
+                    // Cleared so picking the same photo again still fires a change
+                    event.target.value = '';
                 },
 
                 addSkill() {
@@ -429,7 +432,7 @@
                                     <a href="{{ route('courses.show', $course->slug) }}" class="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 transition hover:shadow-md">
                                         <div class="aspect-video overflow-hidden bg-gray-50">
                                             <img
-                                                src="{{ $course->thumbnail ? asset('storage/' . $course->thumbnail) : asset('images/logo.png') }}"
+                                                src="{{ $course->thumbnailUrl() ?? asset('images/logo.png') }}"
                                                 alt="{{ $course->name }}"
                                                 @class(['h-full w-full transition duration-500 group-hover:scale-105', 'object-cover' => $course->thumbnail, 'object-contain p-8' => ! $course->thumbnail])
                                             >

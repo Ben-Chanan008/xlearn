@@ -114,7 +114,7 @@
                     <div data-reveal style="--reveal-delay: {{ $loop->index * 120 }}ms">
                         <a href="{{ route('courses.show', $course->slug) }}" class="group flex h-full flex-col overflow-hidden rounded-3xl border border-white bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-primary/10">
                             <div class="flex h-44 items-center justify-center overflow-hidden bg-primary/5 transition-colors duration-300 group-hover:bg-golden/10">
-                                <img src="{{ $course->thumbnail ? asset('storage/'.$course->thumbnail) : asset('images/logo.png') }}"
+                                <img src="{{ $course->thumbnailUrl() ?? asset('images/logo.png') }}"
                                      onerror="this.onerror = null; this.src = '{{ asset('images/logo.png') }}'"
                                      alt="" class="max-h-28 rounded-2xl object-contain transition duration-500 group-hover:-rotate-2 group-hover:scale-110">
                             </div>

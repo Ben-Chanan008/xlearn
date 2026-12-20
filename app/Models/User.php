@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use App\Notifications\ResetPassword;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Cashier\Billable;
 
 class User extends Authenticatable
@@ -94,7 +95,7 @@ class User extends Authenticatable
      */
     public function avatarUrl(): ?string
     {
-        return $this->avatar ? asset('storage/'.$this->avatar) : null;
+        return $this->avatar ? Storage::disk('public')->url($this->avatar) : null;
     }
 
     /**

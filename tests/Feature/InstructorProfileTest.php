@@ -209,6 +209,23 @@ class InstructorProfileTest extends TestCase
         Storage::disk('public')->assertExists($instructor->fresh()->avatar);
     }
 
+    // On Laravel Cloud the public disk is a bucket on another domain
+    public function test_avatar_and_thumbnail_links_use_the_public_disks_url(): void
+    {
+        Storage::fake('public', ['url' => 'https://bucket.test']);
+        $instructor = User::factory()->instructor()->create(['avatar' => 'avatars/me.jpg']);
+        Course::factory()->create([
+            'instructor_id' => $instructor->id,
+            'status' => 'published',
+            'thumbnail' => 'courses/cover.jpg',
+        ]);
+
+        $this->get(route('instructors.show', $instructor))
+            ->assertOk()
+            ->assertSee('src="https://bucket.test/avatars/me.jpg"', false)
+            ->assertSee('src="https://bucket.test/courses/cover.jpg"', false);
+    }
+
     // Deleting
 
     public function test_the_owner_can_delete_their_account(): void
